@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import AssociationProductPicker from '../../component/AssociationProductPicker';
 import '../../assets/style/AdminTamanhos.css';
 
 const AdminCoresTamanhos = () => {
@@ -113,61 +114,58 @@ const AdminCoresTamanhos = () => {
     }
   };
 
+  const pickerProducts = useMemo(() => {
+    const grouped = new Map();
+    for (const product of produtos) {
+      if (!grouped.has(product.product_id)) {
+        grouped.set(product.product_id, { source: product, stock: 0 });
+      }
+      grouped.get(product.product_id).stock += product.stock_quantity_total ?? 0;
+    }
+    return [...grouped.values()].map(({ source: p, stock }) => ({
+      id: p.product_id,
+      name: p.product_name,
+      description: p.description,
+      status: p.status,
+      meta: `${p.price} MZN · ${stock} em stock`,
+      source: p,
+    }));
+  }, [produtos]);
+
   /* ================== RENDER ================== */
   return (
-    <div className="cores-tamanhos-container">
-      <h2>Gestão de Variações de Produto</h2>
+    <div className="cores-tamanhos-container admin-product-workspace">
+      <header className="product-page-heading">
+        <p>CATÁLOGO / PRODUTOS</p>
+        <h1>Associar tamanhos</h1>
+        <span>Organize as variações, os códigos SKU e o stock de cada produto.</span>
+      </header>
 
-      <div className="main-section">
+      <div className="association-panel">
         {/* ================== PRODUTOS ================== */}
-        <div className="produtos-table-wrapper">
-          <h3>Produtos com Cores</h3>
-          <table className="produtos-table">
-            <thead>
-              <tr>
-                <th>Produto</th>
-                <th>Descrição</th>
-                <th>Preço</th>
-                <th>Status</th>
-                <th>Stock Total</th>
-              </tr>
-            </thead>
-            <tbody>
-              {produtos
-                .filter((p, index, self) => self.findIndex((i) => i.product_id === p.product_id) === index)
-                .map((p) => {
-                  const stockTotal = produtos
-                    .filter((c) => c.product_id === p.product_id)
-                    .reduce((sum, c) => sum + (c.stock_quantity_total ?? 0), 0);
-
-                  return (
-                    <tr
-                      key={p.product_id}
-                      onClick={() => handleProdutoClick(p)}
-                      className={produtoSelecionado?.product_id === p.product_id ? 'selected' : ''}
-                    >
-                      <td>{p.product_name}</td>
-                      <td>{p.description}</td>
-                      <td>{p.price}</td>
-                      <td>{p.status}</td>
-                      <td>{stockTotal}</td>
-                    </tr>
-                  );
-                })}
-            </tbody>
-          </table>
+        <div className="produtos-table-wrapper association-section association-picker">
+          <h3><span className="product-step">1</span> Selecionar produto</h3>
+          <p className="product-panel-note">Escolha um produto com cores para adicionar uma variação.</p>
+          <AssociationProductPicker
+            products={pickerProducts}
+            selectedId={produtoSelecionado?.product_id}
+            onSelect={handleProdutoClick}
+          />
         </div>
 
         {/* ================== FORM + DIV CORES ================== */}
         {/* ================== FORM + DIV CORES ================== */}
-<div className="form-div-section">
+<div className="form-div-section association-section">
   <div className="form-wrapper">
-    <h3>Adicionar Variação (SKU)</h3>
+    <h3><span className="product-step">2</span> Adicionar variação</h3>
+    <p className="product-panel-note">
+      {produtoSelecionado?.product_name || 'Selecione primeiro um produto na lista.'}
+    </p>
 
     <div className="form-grid">
       <div className="form-group">
-        <label>Cor</label>
-        <select value={coresSelecionada} onChange={(e) => setCorSelecionada(e.target.value)}>
+        <label htmlFor="variation-color">Cor</label>
+        <select id="variation-color" value={coresSelecionada} onChange={(e) => setCorSelecionada(e.target.value)}>
           <option value="">Selecione</option>
           {coresProduto.map((c) => (
             <option key={c.product_color_id} value={c.product_color_id}>
@@ -178,8 +176,8 @@ const AdminCoresTamanhos = () => {
       </div>
 
       <div className="form-group">
-        <label>Tamanho</label>
-        <select name="size_id" value={formData.size_id} onChange={handleInputChange}>
+        <label htmlFor="variation-size">Tamanho</label>
+        <select id="variation-size" name="size_id" value={formData.size_id} onChange={handleInputChange}>
           <option value="">Selecione</option>
           {sizes.map((s) => (
             <option key={s.size_id} value={s.size_id}>{s.size}</option>
@@ -188,8 +186,8 @@ const AdminCoresTamanhos = () => {
       </div>
 
       <div className="form-group">
-        <label>Gênero</label>
-        <select name="gender_id" value={formData.gender_id} onChange={handleInputChange}>
+        <label htmlFor="variation-gender">Gênero</label>
+        <select id="variation-gender" name="gender_id" value={formData.gender_id} onChange={handleInputChange}>
           <option value="">Selecione</option>
           {genders.map((g) => (
             <option key={g.gender_id} value={g.gender_id}>{g.name}</option>
@@ -198,23 +196,23 @@ const AdminCoresTamanhos = () => {
       </div>
 
       <div className="form-group">
-        <label>Stock</label>
-        <input type="number" name="stock_quantity" value={formData.stock_quantity} onChange={handleInputChange} />
+        <label htmlFor="variation-stock">Stock</label>
+        <input id="variation-stock" type="number" name="stock_quantity" value={formData.stock_quantity} onChange={handleInputChange} />
       </div>
 
       <div className="form-group">
-        <label>SKU</label>
-        <input type="text" name="sku" value={formData.sku} onChange={handleInputChange} />
+        <label htmlFor="variation-sku">SKU</label>
+        <input id="variation-sku" type="text" name="sku" value={formData.sku} onChange={handleInputChange} />
       </div>
 
       <div className="form-group">
-        <label>Preço (override)</label>
-        <input type="number" name="price_override" value={formData.price_override} onChange={handleInputChange} />
+        <label htmlFor="variation-price">Preço (override)</label>
+        <input id="variation-price" type="number" name="price_override" value={formData.price_override} onChange={handleInputChange} />
       </div>
 
       <div className="form-group">
-        <label>Custo</label>
-        <input type="number" name="cost_price" value={formData.cost_price} onChange={handleInputChange} />
+        <label htmlFor="variation-cost">Custo</label>
+        <input id="variation-cost" type="number" name="cost_price" value={formData.cost_price} onChange={handleInputChange} />
       </div>
     </div>
 
@@ -227,11 +225,12 @@ const AdminCoresTamanhos = () => {
     {coresProduto.length === 0 ? (
       <p>Selecione um produto para ver as cores disponíveis.</p>
     ) : (
-      <ul>
+      <ul className="association-stock-list">
         {coresProduto.map((c) => (
           <li key={c.product_color_id}>
             <span className="color-dot" style={{ backgroundColor: c.Color?.hex_code || '#ccc' }} />
-            {c.Color?.name} — {c.stock_quantity_total ?? 0} em stock
+            <span className="association-product-name">{c.Color?.name}</span>
+            <span className="association-stock-quantity">{c.stock_quantity_total ?? 0} em stock</span>
           </li>
         ))}
       </ul>

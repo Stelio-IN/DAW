@@ -1,4 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowLeft, Check, Package, Plus } from 'lucide-react';
 import '../../assets/style/AdminAdicionarProduto.css';
 
 const AdminAdicionarProduto = () => {
@@ -145,20 +147,54 @@ const AdminAdicionarProduto = () => {
 
   /* ===================== RENDER ===================== */
   return (
-    <div className="add-product-container">
-      <div className="form-section">
+    <div className="admin-product-workspace product-editor-page">
+      <header className="product-page-heading product-heading-with-action">
+        <div>
+        <p>CATÁLOGO / PRODUTOS</p>
+        <h1>Adicionar produto</h1>
+        <span>Preencha os dados do artigo. Depois associe as cores, tamanhos e imagens.</span>
+        </div>
+        <Link className="product-secondary-link" to="/admin/produtos"><ArrowLeft size={17} /> Voltar ao catálogo</Link>
+      </header>
+    <div className="product-editor-layout">
+      <div className="form-section product-editor-form">
         <h2>Informações do Produto</h2>
+        <p className="product-panel-note">Dados principais para apresentar o produto na loja.</p>
 
-        <label>Produto</label>
+        <section className="product-editor-section">
+        <h3><span className="product-step">1</span> Identificação</h3>
+        <div className="product-editor-field">
+        <label htmlFor="new-product-name">Produto</label>
         <input
+          id="new-product-name"
+          placeholder="Ex.: Classic Clog"
           value={form.name}
           onChange={(e) =>
             setForm({ ...form, name: e.target.value })
           }
         />
+        </div>
+        <div className="product-editor-field">
+        <label htmlFor="new-product-description">Descrição</label>
+        <textarea
+          id="new-product-description"
+          rows={4}
+          placeholder="Descreva as características do produto..."
+          value={form.description}
+          onChange={(e) =>
+            setForm({ ...form, description: e.target.value })
+          }
+        />
+        </div>
+        </section>
 
-        <label>Categoria</label>
+        <section className="product-editor-section">
+        <h3><span className="product-step">2</span> Organização</h3>
+        <div className="product-editor-fields">
+        <div className="product-editor-field">
+        <label htmlFor="new-product-category">Categoria</label>
         <select
+          id="new-product-category"
           value={form.category_id}
           onChange={(e) => {
             console.log('📂 CATEGORIA SELECIONADA:', e.target.value);
@@ -181,43 +217,57 @@ const AdminAdicionarProduto = () => {
             </option>
           ))}
         </select>
+        </div>
+        <div className="product-editor-field">
+        <label htmlFor="selected-product-category">Categoria Selecionada</label>
+        <input id="selected-product-category" value={form.category_name} readOnly />
+        </div>
+        </div>
 
-        <label>Categoria Selecionada</label>
-        <input value={form.category_name} readOnly />
-
-        <div className="categoria-inserir">
-          <label>➕ Adicionar Nova Categoria</label>
+        <details className="categoria-inserir product-category-disclosure">
+          <summary><Plus size={16} /> Adicionar nova categoria</summary>
           <div className="categoria-form">
             <input
               value={novaCategoria}
               onChange={(e) => setNovaCategoria(e.target.value)}
-              placeholder="Category name"
+              placeholder="Nome da categoria"
+              aria-label="Nome da nova categoria"
             />
             <input
               value={descricaoCategoria}
               onChange={(e) =>
                 setDescricaoCategoria(e.target.value)
               }
-              placeholder="Description"
+              placeholder="Descrição da categoria"
+              aria-label="Descrição da nova categoria"
             />
             <button type="button" onClick={adicionarCategoria}>
               Adicionar
             </button>
           </div>
-        </div>
+        </details>
+        </section>
 
-        <label>Preço</label>
+        <section className="product-editor-section">
+        <h3><span className="product-step">3</span> Preço e disponibilidade</h3>
+        <div className="product-editor-fields">
+        <div className="product-editor-field">
+        <label htmlFor="new-product-price">Preço</label>
         <input
+          id="new-product-price"
           type="number"
+          placeholder="Preço em MZN"
           value={form.price}
           onChange={(e) => {
             console.log('💰 PREÇO DIGITADO:', e.target.value);
             setForm({ ...form, price: e.target.value });
           }}
         />
-
-        <label>Gênero</label>
+        </div>
+        <div className="product-editor-field">
+        <label htmlFor="new-product-gender">Gênero</label>
         <select
+          id="new-product-gender"
           value={form.gender_id}
           onChange={(e) =>
             setForm({ ...form, gender_id: e.target.value })
@@ -228,9 +278,11 @@ const AdminAdicionarProduto = () => {
           <option value="2">Feminino</option>
           <option value="3">Unissex</option>
         </select>
-
-        <label>Status</label>
+        </div>
+        <div className="product-editor-field">
+        <label htmlFor="new-product-status">Status</label>
         <select
+          id="new-product-status"
           value={form.status}
           onChange={(e) =>
             setForm({ ...form, status: e.target.value })
@@ -239,19 +291,29 @@ const AdminAdicionarProduto = () => {
           <option value="ativo">Ativo</option>
           <option value="inativo">Inativo</option>
         </select>
-
-        <label>Descrição</label>
-        <textarea
-          rows={4}
-          value={form.description}
-          onChange={(e) =>
-            setForm({ ...form, description: e.target.value })
-          }
-        />
-
+        </div>
+        </div>
+        </section>
+        <div className="product-editor-actions">
+        <span>As cores, os tamanhos e as imagens são associados após o cadastro.</span>
         <button className="publish-btn" onClick={handleSubmit}>
-          Cadastrar novo produto
+          <Check size={18} /> Cadastrar novo produto
         </button>
+        </div>
+      </div>
+      <aside className="product-editor-preview">
+        <p className="product-preview-label">PRÉ-VISUALIZAÇÃO</p>
+        <div className="product-preview-image"><Package size={56} /></div>
+        <span className={`status-badge ${form.status}`}>{form.status === 'ativo' ? 'Ativo' : 'Inativo'}</span>
+        <h2>{form.name || 'Nome do produto'}</h2>
+        <p className="product-preview-category">{form.category_name || 'Selecione uma categoria'}</p>
+        <p className="catalog-detail-price">{form.price || '0,00'} MZN</p>
+        <p className="product-preview-description">{form.description || 'A descrição do artigo aparecerá aqui.'}</p>
+        <div className="product-preview-next">
+          <h3>Próximos passos</h3>
+          <ol><li>Cadastrar o produto</li><li>Associar cores e tamanhos</li><li>Adicionar imagens à galeria</li></ol>
+        </div>
+      </aside>
       </div>
     </div>
   );

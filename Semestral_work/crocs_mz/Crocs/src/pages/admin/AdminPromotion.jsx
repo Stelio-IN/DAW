@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import '../../assets/style/AdminPromotions.css';
+import { Check, Plus, Search, Tag, Trash2 } from 'lucide-react';
 
 const API = 'http://localhost:3005/api';
 
@@ -11,6 +12,7 @@ const AdminPromotions = () => {
   const [selectedPromotion, setSelectedPromotion] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [filteredProduct, setFilteredProduct] = useState(null);
+  const [promotionSearch, setPromotionSearch] = useState('');
 
   const [form, setForm] = useState({
     name: '',
@@ -135,100 +137,63 @@ const AdminPromotions = () => {
   };
 
   /* ================= UI ================= */
+  const visiblePromotions = promotions.filter(p => p.name.toLocaleLowerCase('pt').includes(promotionSearch.trim().toLocaleLowerCase('pt')));
+  const dateInputValue = (value) => {
+    if (!value) return '';
+    const date = new Date(value);
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}T${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+  };
 
   return (
-    <div className="admin-promotions-container">
-      <h2>Gestão de Promoções</h2>
-
-      <div className="layout">
-
-        {/* PROMOÇÕES */}
-        <div className="card table-card">
-          <h3>Promoções</h3>
-          <table>
-            <thead>
-              <tr>
-                <th>Nome</th>
-                <th>%</th>
-                <th>Início</th>
-                <th>Fim</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {promotions.map(p => (
-                <tr
-                  key={p.promotion_id}
-                  className={selectedPromotion?.promotion_id === p.promotion_id ? 'active-row' : ''}
-                  onClick={() => { setSelectedPromotion(p); setForm(p); }}
-                >
-                  <td>{p.name}</td>
-                  <td>{p.discount_percentage}%</td>
-                  <td>{new Date(p.start_date).toLocaleDateString()}</td>
-                  <td>{new Date(p.end_date).toLocaleDateString()}</td>
-                  <td>
-                    <button className="delete-btn" onClick={(e) => { e.stopPropagation(); deletePromotion(p.promotion_id); }}>
-                      🗑
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+    <div className="admin-promotions-container admin-promotion-page">
+      <header className="product-page-heading product-heading-with-action">
+        <div><p>CATÁLOGO / PROMOÇÕES</p><h1>Gestão de promoções</h1><span>Organize as campanhas, os descontos e os produtos associados num só lugar.</span></div>
+        <button className="promotion-new-button" onClick={resetForm}><Plus size={17} /> Nova promoção</button>
+      </header>
+      <div className="promotion-workspace">
+        <div className="promotion-picker">
+          <div className="promotion-section-heading"><h2>Campanhas</h2><span>{promotions.length}</span></div>
+          <label className="promotion-search"><Search size={17} aria-hidden="true" /><input type="search" aria-label="Pesquisar promoções" placeholder="Pesquisar campanha..." value={promotionSearch} onChange={event => setPromotionSearch(event.target.value)} /></label>
+          <ul className="promotion-list">
+            {visiblePromotions.map(p => <li key={p.promotion_id}>
+              <button className="promotion-option" aria-pressed={selectedPromotion?.promotion_id === p.promotion_id} onClick={() => { setSelectedPromotion(p); setForm(p); }}>
+                <span className="promotion-discount"><Tag size={17} />{p.discount_percentage}%</span>
+                <span className="promotion-option-copy"><strong>{p.name}</strong><small>{new Date(p.start_date).toLocaleDateString('pt-PT')} — {new Date(p.end_date).toLocaleDateString('pt-PT')}</small></span>
+                {selectedPromotion?.promotion_id === p.promotion_id && <Check size={17} />}
+              </button>
+              <button className="promotion-remove" aria-label={`Eliminar promoção ${p.name}`} onClick={() => deletePromotion(p.promotion_id)}><Trash2 size={16} /></button>
+            </li>)}
+          </ul>
+          {visiblePromotions.length === 0 && <p className="empty-message">Nenhuma promoção encontrada.</p>}
         </div>
-
-        {/* FORM */}
-        <div className="card form-card">
-          <h3>{selectedPromotion ? 'Editar Promoção' : 'Nova Promoção'}</h3>
-          <input placeholder="Nome" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} />
-          <textarea placeholder="Descrição" value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} />
-          <input type="number" placeholder="% Desconto" value={form.discount_percentage} onChange={e => setForm({ ...form, discount_percentage: e.target.value })} />
-          <input type="datetime-local" value={form.start_date || ''} onChange={e => setForm({ ...form, start_date: e.target.value })} />
-          <input type="datetime-local" value={form.end_date || ''} onChange={e => setForm({ ...form, end_date: e.target.value })} />
-          <input type="number" placeholder="Limite de stock" value={form.promo_stock_limit || ''} onChange={e => setForm({ ...form, promo_stock_limit: e.target.value })} />
-          <button onClick={savePromotion}>Salvar</button>
-        </div>
-
-        {/* ASSOCIADOS */}
-        <div className="card table-card">
-          <h3>Produtos Associados</h3>
-
+        <div className="promotion-editor">
+          <div className="promotion-section-heading"><div><h2>{selectedPromotion ? 'Editar promoção' : 'Nova promoção'}</h2><p>{selectedPromotion ? selectedPromotion.name : 'Defina os dados da nova campanha.'}</p></div></div>
+          <div className="promotion-fields">
+            <label className="promotion-full-field">Nome<input value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} placeholder="Ex.: Campanha de verão" /></label>
+            <label className="promotion-full-field">Descrição<textarea value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} placeholder="Descreva a campanha..." rows={3} /></label>
+            <label>Desconto (%)<input type="number" value={form.discount_percentage} onChange={e => setForm({ ...form, discount_percentage: e.target.value })} /></label>
+            <label>Limite de stock<input type="number" value={form.promo_stock_limit ?? ''} onChange={e => setForm({ ...form, promo_stock_limit: e.target.value })} /></label>
+            <label>Início<input type="datetime-local" value={dateInputValue(form.start_date)} onChange={e => setForm({ ...form, start_date: e.target.value })} /></label>
+            <label>Fim<input type="datetime-local" value={dateInputValue(form.end_date)} onChange={e => setForm({ ...form, end_date: e.target.value })} /></label>
+          </div>
+          <div className="promotion-save-row"><button onClick={savePromotion}><Check size={17} /> Salvar promoção</button></div>
+          <div className="promotion-associations">
+          <div className="promotion-section-heading"><h3>Produtos associados</h3><span>{currentAssociations.length} associações</span></div>
           {!selectedPromotion ? (
             <p className="hint">Selecione uma promoção</p>
           ) : currentAssociations.length === 0 ? (
             <p className="hint">Nenhum produto associado</p>
           ) : (
-            <table>
-              <thead>
-                <tr>
-                  <th>Produto</th>
-                  <th>Cor</th>
-                  <th>Tamanho</th>
-                  <th>Nível</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>
-                {currentAssociations.map(a => (
-                  <tr key={a.id}>
-                    <td className="product-name">{getProductName(a)}</td>
-                    <td>{a.color_name || '—'}</td>
-                    <td>{a.size || '—'}</td>
-                    <td>
-                      <span className={`level-badge level-${getPromotionLevel(a).toLowerCase()}`}>
-                        {getPromotionLevel(a)}
-                      </span>
-                    </td>
-                    <td>
-                      <button className="delete-btn" onClick={() => removeAssociation(a.id)}>🗑</button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <ul className="promotion-associated-list">
+              {currentAssociations.map(a => <li key={a.id}>
+                <span className="promotion-associated-copy"><strong>{getProductName(a)}</strong><small>Cor: {a.color_name || '—'} · Tamanho: {a.size || '—'}</small></span>
+                <span className="level-badge">{getPromotionLevel(a)}</span>
+                <button className="promotion-remove" aria-label={`Remover associação de ${getProductName(a)}`} onClick={() => removeAssociation(a.id)}><Trash2 size={16} /></button>
+              </li>)}
+            </ul>
           )}
+          </div>
         </div>
-
       </div>
     </div>
   );

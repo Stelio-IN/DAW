@@ -50,7 +50,7 @@ function MainApp() {
   const isAdminRoute = location.pathname.startsWith('/admin');
 
   return (
-    <div className="App">
+    <div className={isAdminRoute ? "App admin-app" : "App"}>
       {/* Renderiza Nav e Footer apenas se não estiver em uma rota Admin */}
       {!isAdminRoute && <Nav />}
 

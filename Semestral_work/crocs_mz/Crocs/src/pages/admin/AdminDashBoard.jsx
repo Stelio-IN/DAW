@@ -15,9 +15,9 @@ import {
   Bar,
   Legend,
 } from "recharts";
-import "../../assets/style/AdminDashboard.css";
+import "../../assets/style/admindashboard.css";
 
-const COLORS = ["#4EF55F", "#F5A04E", "#3D4B3E"];
+const COLORS = ["#568f0a", "#d69b35", "#456b73"];
 
 const AdminDashboard = () => {
   const [receitaMensal, setReceitaMensal] = useState(0);
@@ -214,6 +214,11 @@ const [produtosMargem, setProdutosMargem] = useState([]);
     <div className="admin-dashboard">
       <main className="admin-main">
         <div className="admin-container">
+          <header className="dashboard-heading">
+            <p>PAINEL ADMINISTRATIVO</p>
+            <h1>Visão geral</h1>
+            <span>Acompanhe as vendas e o desempenho da sua loja.</span>
+          </header>
           <div className="kpi-grid">
             {[
               {
@@ -275,14 +280,14 @@ const [produtosMargem, setProdutosMargem] = useState([]);
                   <XAxis dataKey="date" />
                   <YAxis />
                   <Tooltip formatter={(value) => `MZN ${value}`} />
-                  <Line type="monotone" dataKey="total" stroke="#4EF55F" />
+                  <Line type="monotone" dataKey="total" stroke="#568f0a" strokeWidth={3} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
 
             <div className="tabela-vendas-container">
               <div className="header-filtro">
-                <h2>📊 Produtos Mais Vendidos</h2>
+                <h2>Produtos Mais Vendidos</h2>
                 <br />
 
                 <select
@@ -401,7 +406,7 @@ const [produtosMargem, setProdutosMargem] = useState([]);
 
             <div className="tabela-vendas-container">
   <div className="header-filtro">
-    <h2>💰 Produtos com Maior Margem</h2>
+    <h2>Produtos com Maior Margem</h2>
   </div>
 
   <div className="tabela-scroll">

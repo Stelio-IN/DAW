@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import AssociationProductPicker from '../../component/AssociationProductPicker';
 import '../../assets/style/AdminCoresProduto.css';
 
 const AdminCoresProduto = () => {
@@ -111,76 +112,42 @@ const AdminCoresProduto = () => {
 
   /* ================= RENDER ================= */
   return (
-  <div className="cores-produto-container">
-    <h2>Cores do Produto</h2>
+  <div className="cores-produto-container admin-product-workspace">
+    <header className="product-page-heading">
+      <p>CATÁLOGO / PRODUTOS</p>
+      <h1>Associar cores</h1>
+      <span>Selecione um produto e organize as cores disponíveis na loja.</span>
+    </header>
 
-    <div className="cores-produto-grid">
+    <div className="association-panel">
       {/* Coluna esquerda - Produtos */}
-      <div className="produtos-col">
-        <h3>Produtos</h3>
-        <div className="produtos-table">
-         <table>
-  <thead>
-    <tr>
-      <th>Imagem</th>
-      <th>Produto</th>
-      <th>Status</th>
-    </tr>
-  </thead>
-
-  <tbody>
-    {produtos.map((p) => (
-      <tr
-        key={p.product_id}
-        className={produtoSelecionado === p.product_id ? 'selected' : ''}
-        onClick={() => handleProdutoClick(p)}
-      >
-
-        {/* IMAGEM */}
-        <td>
-          {p.primary_image_url ? (
-            <img
-              src={p.primary_image_url}
-              alt={p.name}
-              style={{
-                width: "45px",
-                height: "45px",
-                objectFit: "cover",
-                borderRadius: "6px"
-              }}
-            />
-          ) : (
-            "Sem imagem"
-          )}
-        </td>
-
-        {/* NOME */}
-        <td>{p.name}</td>
-
-        {/* STATUS */}
-        <td>{p.status}</td>
-
-      </tr>
-    ))}
-  </tbody>
-</table>
-        </div>
+      <div className="produtos-col association-section association-picker">
+        <h3><span className="product-step">1</span> Selecionar produto</h3>
+        <p className="product-panel-note">Clique num artigo para gerir as suas cores.</p>
+        <AssociationProductPicker
+          products={produtos.map((p) => ({
+            id: p.product_id, name: p.name, image: p.primary_image_url, status: p.status, source: p,
+          }))}
+          selectedId={produtoSelecionado}
+          onSelect={handleProdutoClick}
+        />
       </div>
 
       {/* Coluna direita - Detalhes e ações */}
-      <div className="detalhes-col">
-        <h3>Produto Selecionado</h3>
+      <div className="detalhes-col association-section">
+        <h3><span className="product-step">2</span> Associar cor</h3>
         <div className="produto-selecionado">
           <span>
             {produtos.find((p) => p.product_id === produtoSelecionado)?.name || 'Nenhum produto selecionado'}
           </span>
         </div>
 
-        <h3>Associar Nova Cor</h3>
+        <p className="product-panel-note">Escolha uma cor e indique o stock, se necessário.</p>
         <div className="form-associar">
           <div>
-            <label>Cor</label>
+            <label htmlFor="associate-product-color">Cor</label>
             <select
+              id="associate-product-color"
               value={corSelecionada}
               onChange={(e) => setCorSelecionada(e.target.value)}
             >
@@ -194,8 +161,9 @@ const AdminCoresProduto = () => {
           </div>
 
           <div>
-            <label>Stock (opcional)</label>
+            <label htmlFor="associate-color-stock">Stock (opcional)</label>
             <input
+              id="associate-color-stock"
               type="number"
               value={stock}
               onChange={(e) => setStock(e.target.value)}
@@ -212,30 +180,17 @@ const AdminCoresProduto = () => {
             Este produto ainda não possui cores associadas.
           </div>
         ) : (
-          <table className="cores-produto-table">
-            <thead>
-              <tr>
-                <th>Cor</th>
-                <th>Hex</th>
-              </tr>
-            </thead>
-            <tbody>
-              {coresProduto.map((cp) => (
-                <tr key={cp.product_color_id}>
-                  <td>
-                    <div className="color-badge">
-                      <div
-                        className="color-dot"
-                        style={{ backgroundColor: cp.Color?.hex_code || '#ccc' }}
-                      />
-                      {cp.Color?.name || 'Não definido'}
-                    </div>
-                  </td>
-                  <td>{cp.Color?.hex_code || '-'}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <ul className="association-color-list" aria-label="Cores associadas">
+            {coresProduto.map((cp) => (
+              <li key={cp.product_color_id}>
+                <span className="association-color-swatch" style={{ backgroundColor: cp.Color?.hex_code || '#ccc' }} />
+                <span className="association-product-copy">
+                  <span className="association-product-name">{cp.Color?.name || 'Não definido'}</span>
+                  <span className="association-product-meta">{cp.Color?.hex_code || '-'}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
         )}
       </div>
     </div>

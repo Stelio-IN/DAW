@@ -16,6 +16,7 @@ import {
 } from "recharts";
 import "../../assets/style/AdminGestaoProdutos.css";
 import { useNavigate } from "react-router-dom";
+import { ArrowRight, Search } from "lucide-react";
 
 
 
@@ -27,6 +28,7 @@ const [semEstoque, setSemEstoque] = useState(0);
 const [produtosSemEstoque, setProdutosSemEstoque] = useState([]);
 const [estoquePorCor, setEstoquePorCor] = useState([]);
 const [estoqueCritico, setEstoqueCritico] = useState([]);
+const [search, setSearch] = useState("");
 const navigate = useNavigate();
 // Produtos cadastrados
 useEffect(() => {
@@ -138,9 +140,20 @@ useEffect(() => {
 }, []);
 
 
+  const query = search.trim().toLocaleLowerCase("pt");
+  const filteredStock = estoquePorCor.filter((product) => product.product_name.toLocaleLowerCase("pt").includes(query));
+  const criticalRows = estoqueCritico
+    .filter((product) => product.name.toLocaleLowerCase("pt").includes(query))
+    .flatMap((product) => (product.colors || []).flatMap((color) =>
+      (color.sizes || []).map((size) => ({ product, color, size }))));
+  const openStock = (id) => navigate(`/admin/produto/estoque-produto/${id}`);
+
   return (
-    <div className="produto-dashboard">
-      <h1 className="titulo-dashboard">Gestão de Produtos</h1>
+    <div className="produto-dashboard admin-stock-page">
+      <header className="product-page-heading">
+        <p>CATÁLOGO / ESTOQUE</p><h1>Visão geral do estoque</h1>
+        <span>Acompanhe as quantidades disponíveis e identifique os artigos que precisam de reposição.</span>
+      </header>
 
       <div className="kpi-produtos-grid">
         {[
@@ -159,141 +172,41 @@ useEffect(() => {
         ))}
       </div>
 
-      <br />
-     
-      <br />
-
-
-{/* estoque do produto por cor  */}
-      <div className="table-card">
-  <h3>Detalhe de Estoque por Produto e Cor</h3>
-
-  <div className="scroll-table-container custom-scrollbar">
-   <table className="exp-table">
-  <thead>
-    <tr>
-      <th>Imagem</th>
-      <th>Produto</th>
-      <th>Nº de Cores</th>
-      <th>Preço Base</th>
-      <th>Ação</th>
-    </tr>
-  </thead>
-
-  <tbody>
-    {estoquePorCor.map((item) => (
-      <tr
-        key={item.product_id}
-        onClick={() =>
-          navigate(`/admin/produto/estoque-produto/${item.product_id}`)
-        }
-        style={{ cursor: "pointer" }}
-        className="table-row-hover"
-      >
-        <td>
-          <img
-            src={item.primary_image_url || "/no-image.png"}
-            alt={item.product_name}
-            style={{
-              width: "50px",
-              height: "50px",
-              objectFit: "cover",
-              borderRadius: "8px",
-            }}
-          />
-        </td>
-
-        <td>{item.product_name}</td>
-
-        <td>{item.total_cores || "N/A"}</td>
-
-        <td>{Number(item.price).toFixed(2)} MZN</td>
-
-        {/* BOTÃO */}
-        <td>
-          <button
-            className="btn-detalhes"
-            onClick={(e) => {
-              e.stopPropagation(); // 🔥 impede conflito com clique da linha
-              navigate(`/admin/produto/estoque-produto/${item.product_id}`);
-            }}
-          >
-            Detalhes
-          </button>
-        </td>
-      </tr>
-    ))}
-  </tbody>
-</table>
-  </div>
+      <div className="stock-workspace">
+        <div className="stock-toolbar">
+          <div><h2>Inventário de produtos</h2><p>Selecione um artigo para gerir as cores e os tamanhos.</p></div>
+          <label className="stock-search"><Search size={17} aria-hidden="true" /><input type="search" aria-label="Pesquisar no estoque" placeholder="Pesquisar produto..." value={search} onChange={(event) => setSearch(event.target.value)} /></label>
+        </div>
+        <div className="stock-section-heading"><h3>Estoque por produto e cor</h3><span>{filteredStock.length} produtos</span></div>
+        <div className="stock-table-scroll">
+          <table className="stock-data-table" aria-label="Estoque por produto e cor">
+            <thead><tr>{["Produto", "Cores disponíveis", "Preço base", "Ações"].map((title) => <th scope="col" key={title}>{title}</th>)}</tr></thead>
+            <tbody>
+              {filteredStock.map((item) => <tr key={item.product_id} onClick={() => openStock(item.product_id)}>
+                <td><div className="stock-product-cell"><span className="stock-thumb">{item.primary_image_url ? <img src={item.primary_image_url} alt="" loading="lazy" /> : <FiBox />}</span><span><strong>{item.product_name}</strong><small>Produto #{item.product_id}</small></span></div></td>
+                <td><span className="stock-count">{item.total_cores ?? 0} cores</span></td><td>{Number(item.price).toFixed(2)} MZN</td>
+                <td><button className="stock-detail-button" aria-label={`Gerir estoque de ${item.product_name}`} onClick={(event) => { event.stopPropagation(); openStock(item.product_id); }}>Gerir estoque <ArrowRight size={15} /></button></td>
+              </tr>)}
+              {filteredStock.length === 0 && <tr><td colSpan={4} className="stock-empty">Nenhum produto encontrado.</td></tr>}
+            </tbody>
+          </table>
+        </div>
+        <div className="stock-section-heading stock-critical-heading"><h3><FiAlertTriangle /> Estoque crítico</h3><span>{criticalRows.length} variações</span></div>
+        <p className="stock-section-note">Variações que necessitam de atenção para reposição.</p>
+        <div className="stock-table-scroll">
+          <table className="stock-data-table stock-critical-table" aria-label="Estoque crítico">
+            <thead><tr>{["Produto", "Cor", "Tamanho", "Preço base", "Estoque", "Ações"].map((title) => <th scope="col" key={title}>{title}</th>)}</tr></thead>
+            <tbody>
+              {criticalRows.map(({ product, color, size }) => <tr key={size.product_color_size_id} onClick={() => openStock(product.product_id)}>
+                <td><div className="stock-product-cell"><span className="stock-thumb">{color.images?.[0] ? <img src={color.images[0]} alt="" loading="lazy" /> : <FiBox />}</span><strong>{product.name}</strong></div></td>
+                <td>{color.color_name}</td><td>{size.size}</td><td>{Number(product.price).toFixed(2)} MZN</td><td><span className="stock-critical-value">{size.stock_quantity} unidades</span></td>
+                <td><button className="stock-detail-button" aria-label={`Gerir variação ${size.size} de ${product.name}`} onClick={(event) => { event.stopPropagation(); openStock(product.product_id); }}>Gerir estoque <ArrowRight size={15} /></button></td>
+              </tr>)}
+              {criticalRows.length === 0 && <tr><td colSpan={6} className="stock-empty">Nenhuma variação com estoque crítico encontrada.</td></tr>}
+            </tbody>
+          </table>
+        </div>
       </div>
-
-
-
-      {/* Produtos com estoque critico*/}
-    <div className="table-card">
-  <h3>Produtos Com Estoque Crítico</h3>
-
-<table className="exp-table">
-  <thead>
-    <tr>
-      <th>Imagem</th>
-      <th>Produto</th>
-      <th>Cor</th>
-      <th>Tamanho</th>
-      <th>Preço</th>
-      <th>Estoque</th>
-    </tr>
-  </thead>
-
-  <tbody>
-    {estoqueCritico.map((produto) =>
-      produto.colors?.map((cor) =>
-        cor.sizes?.map((size) => (
-          <tr
-            key={size.product_color_size_id}
-            onClick={() =>
-              navigate(`/admin/produto/estoque-produto/${produto.product_id}`)
-            }
-            style={{ cursor: "pointer" }}
-          >
-            {/* IMAGEM */}
-            <td>
-              <img
-                src={cor.images?.[0] || "/no-image.png"}
-                alt={produto.name}
-                style={{
-                  width: "50px",
-                  height: "50px",
-                  objectFit: "cover",
-                  borderRadius: "8px",
-                }}
-              />
-            </td>
-
-            {/* PRODUTO */}
-            <td>{produto.name}</td>
-
-            {/* COR */}
-            <td>{cor.color_name}</td>
-
-            {/* TAMANHO */}
-            <td>{size.size}</td>
-
-            {/* PREÇO */}
-            <td>{Number(produto.price).toFixed(2)} MZN</td>
-
-            {/* ESTOQUE CRÍTICO */}
-            <td style={{ color: "red", fontWeight: "bold" }}>
-              {size.stock_quantity}
-            </td>
-          </tr>
-        ))
-      )
-    )}
-  </tbody>
-</table>
-    </div>
 
     </div>
   );

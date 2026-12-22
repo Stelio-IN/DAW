@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
 import {
   LayoutDashboard,
   Layers,
@@ -12,12 +12,10 @@ import {
   BarChart3,
 } from 'lucide-react';
 import '../assets/style/adminlayout.css';
-import logo from '../../public/img/crocs_log.png'
 
 const AdminNav = () => {
   const [collapsed, setCollapsed] = useState(false);
   const [expanded, setExpanded] = useState({});
-  const [hovered, setHovered] = useState(false);
 
   const toggleExpand = (label) => {
     setExpanded((prev) => ({
@@ -70,41 +68,47 @@ const AdminNav = () => {
   return (
     <aside 
       className={`admin-sidebar ${collapsed ? 'collapsed' : ''}`}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
     >
       <div className="sidebar-header">
-        {(!collapsed || hovered) && <span>Admin Panel</span>}
+        {!collapsed && <span>Crocs Admin</span>}
         <button 
           className="toggle-btn" 
           onClick={() => setCollapsed(!collapsed)}
           title={collapsed ? "Expandir menu" : "Recolher menu"}
+          aria-label={collapsed ? "Expandir menu" : "Recolher menu"}
+          aria-expanded={!collapsed}
         >
           <Menu size={20} />
         </button>
       </div>
 
   
-        <nav className='navbar'>
+        <nav className='navbar' aria-label="Menu administrativo">
 
           <div className='logo-admin'>
-            <img src={logo} alt="" id="imagem"/>
+            <img src="/img/crocs_log.png" alt="Crocs Mozambique" id="imagem"/>
           </div>
           {items.map(({ label, path, icon: Icon, children }, index) => (
             <div key={label} style={{ '--item-index': index }}>
               {path ? (
-                <Link 
-                  to={path} 
+                <NavLink
+                  to={`/admin/${path}`}
                   className="menu-link"
                   onClick={() => collapsed && setCollapsed(false)}
                 >
                   <Icon size={20} />
                   {!collapsed && <span>{label}</span>}
-                </Link>
+                </NavLink>
               ) : (
-                <div
+                <button
+                  type="button"
                   className="menu-link"
-                  onClick={() => !collapsed && toggleExpand(label)}
+                  aria-label={label}
+                  aria-expanded={!collapsed && !!expanded[label]}
+                  onClick={() => {
+                    if (collapsed) setCollapsed(false);
+                    toggleExpand(label);
+                  }}
                 >
                   <Icon size={20} />
                   {!collapsed && (
@@ -117,21 +121,21 @@ const AdminNav = () => {
                       )}
                     </>
                   )}
-                </div>
+                </button>
               )}
 
               {!collapsed && children && (
                 <div className={`submenu-wrapper ${expanded[label] ? 'open' : 'closed'}`}>
                   <div className="submenu">
                     {children.map((child, childIndex) => (
-                      <Link
+                      <NavLink
                         key={child.path}
-                        to={child.path}
+                        to={`/admin/${child.path}`}
                         className="submenu-link"
                         style={{ '--item-index': index + childIndex * 0.1 }}
                       >
                         {child.label}
-                      </Link>
+                      </NavLink>
                     ))}
                   </div>
                 </div>
