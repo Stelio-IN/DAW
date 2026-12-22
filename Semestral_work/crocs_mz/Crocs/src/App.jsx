@@ -1,12 +1,12 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
-import './app.css'; 
+import './App.css';
 
 // Componentes gerais
-import Footer from './component/Footer'; 
-import Nav from './component/Nav'; 
+import Footer from './components/Footer';
+import Nav from './components/Navbar';
 import Carrinho from './component/Carrinho';
-import Home from './pages/Home'; 
+import Home from './pages/home';
 import Login from './pages/LoginRegister'; 
 import SobreNos from './pages/About'; 
 import Loja from './pages/Loja'; 

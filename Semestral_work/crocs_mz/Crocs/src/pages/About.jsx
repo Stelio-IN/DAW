@@ -1,5 +1,5 @@
 import React from 'react';
-import './about.css'
+import '../components/About/about.css'
 const SobreNos = () => {
   return (
     <div className='container-about'>

@@ -1,16 +1,11 @@
 import { Link } from 'react-router-dom';
-<<<<<<< HEAD:Semestral_work/crocs_mz/Crocs/src/components/Navbar/index.jsx
 import './menu.css'; // Import your CSS file
 import LogoCrocs from '../../assets/img/crocs_logo.webp';
 import React, { useState, useEffect} from 'react' 
 import iconCart from '../../assets/images/iconCart.png' 
 import { useSelector, useDispatch } from 'react-redux' 
 import { toggleStatusTab } from '../../stores/cart'
-=======
-import '../assets/style/menu.css';
-import LogoCrocs from '../assets/img/crocs_logo.webp';
 import { FiShoppingCart } from 'react-icons/fi';
->>>>>>> SSumeid:Semestral_work/crocs_mz/Crocs/src/component/Nav.jsx
 
 const Navbar = () => {
 
@@ -131,44 +126,8 @@ const Navbar = () => {
         <header></header>
         <ul className="mega-links">
           <li>
-<<<<<<< HEAD:Semestral_work/crocs_mz/Crocs/src/components/Navbar/index.jsx
-            <Link to="#" className="desktop-item">Mulher</Link>
-            <input type="checkbox" id="showMegaMulher" />
-            <label htmlFor="showMegaMulher" className="mobile-item">Testes</label>
-            <div className="mega-box">
-              <div className="content">
-                <div className="row">
-                  <img src="crocs_logo.webp" alt="Crocs Logo" />
-                </div>
-                <div className="row">
-                  <header>Estilo</header>
-                  <ul className="mega-links">
-                    <li><Link to="#">Tamancos</Link></li>
-                    <li><Link to="#">Sandálias</Link></li>
-                    <li><Link to="#">Sandálias de dedo</Link></li>
-                    <li><Link to="#">Plataforma e Cunhas</Link></li>
-                    <li><Link to="#">Apartamentos</Link></li>
-                  </ul>
-                </div>
-                <div className="row">
-                 
-                  <ul className="mega-links">
-                    <Link to="#"><img src="pose1.webp" alt="Promo" /></Link>
-                    <button>Ver Oferta</button>
-                  </ul>
-                </div>
-                <div className="row">
-                  <ul className="mega-links">
-                    <Link to="#"><img src="pose2.webp" alt="Promo" /></Link>
-                    <button>Ver Oferta</button>
-                  </ul>
-                </div>
-              </div>
-            </div>
-=======
             <Link to="/oferta1"><img src="pose1.webp" alt="" /></Link>
             <button>Ver Oferta</button>
->>>>>>> SSumeid:Semestral_work/crocs_mz/Crocs/src/component/Nav.jsx
           </li>
         </ul>
       </div>
