@@ -1,296 +1,74 @@
-// src/screens/ProdutoPesquisa.tsx
-import React, { useState } from "react";
-import "../../assets/style/AdminGerirEstoqueProduto.css";
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { adminFetch } from '../../services/adminFetch';
 
-export default function ProdutoPesquisa() {
-  const [nome, setNome] = useState("");
-  const [produto, setProduto] = useState({
-    colors: [],
-  });
-  const [estoquesAtualizados, setEstoquesAtualizados] = useState({});
-  const [imagensSelecionadas, setImagensSelecionadas] = useState({});
+const API = 'http://localhost:3005/api/admin/customers';
 
-  const handleUploadImagem = async (cor) => {
-    const file = imagensSelecionadas[cor.product_color_id];
-    if (!file) return alert("Selecione uma imagem primeiro.");
+export default function AdminUsuarios() {
+  const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const [result, setResult] = useState({ customers: [], total: 0, limit: 20 });
+  const [selection, setSelection] = useState(null);
+  const [detail, setDetail] = useState(null);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
 
-    const formData = new FormData();
-    formData.append("image", file);
-
-    try {
-      const res = await fetch(
-        `http://localhost:3005/api/images/upload/${cor.product_color_id}`,
-        {
-          method: "POST",
-          body: formData,
-        }
-      );
-
-      const data = await res.json();
-      if (data.image?.image_url) {
-        alert("✅ Imagem enviada com sucesso!");
-
-        // Atualiza localmente a lista de imagens dessa cor para mostrar a nova
-        const coresAtualizadas = produto.colors.map((c) =>
-          c.product_color_id === cor.product_color_id
-            ? {
-                ...c,
-                images: c.images
-                  ? [...c.images, data.image.image_url]
-                  : [data.image.image_url],
-              }
-            : c
-        );
-        setProduto({ ...produto, colors: coresAtualizadas });
-
-        // Limpa o input file para essa cor
-        setImagensSelecionadas((prev) => ({
-          ...prev,
-          [cor.product_color_id]: null,
-        }));
-      } else {
-        alert("❌ Falha no upload");
+  useEffect(() => {
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      setLoading(true);
+      setError('');
+      try {
+        const response = await adminFetch(`${API}?search=${encodeURIComponent(search)}&page=${page}`, { signal: controller.signal });
+        if (!response.ok) throw new Error('Não foi possível carregar clientes.');
+        const data = await response.json();
+        if (!controller.signal.aborted) setResult(data);
+      } catch (err) {
+        if (!controller.signal.aborted) { console.error(err); setError(err.message); }
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
       }
-    } catch (err) {
-      console.error(err);
-      alert("Erro ao enviar imagem");
-    }
-  };
+    }, 250);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [search, page]);
 
-  const buscarProduto = async () => {
-    try {
-      const res = await fetch(
-        `http://localhost:3005/api/products/Produto/buscar-nome?nome=${nome}`
-      );
-      const data = await res.json();
+  useEffect(() => {
+    if (!selection) return;
+    const controller = new AbortController();
+    setDetail(null);
+    setError('');
+    adminFetch(`${API}/${selection}/orders`, { signal: controller.signal })
+      .then(response => {
+        if (!response.ok) throw new Error('Não foi possível carregar o histórico.');
+        return response.json();
+      })
+      .then(data => { if (!controller.signal.aborted) setDetail(data); })
+      .catch(err => { if (!controller.signal.aborted) { console.error(err); setError(err.message); } });
+    return () => controller.abort();
+  }, [selection]);
 
-      // Certifica-se de que cada cor tenha product_color_id (mock caso contrário)
-      const coresComId = (data.colors || []).map((cor, index) => ({
-        ...cor,
-        product_color_id: cor.product_color_id || index + 1,
-      }));
-
-      setProduto({ ...data, colors: coresComId });
-    } catch (err) {
-      console.error("Erro ao buscar produto:", err);
-    }
-  };
-
-  const atualizarEstoque = async (cor) => {
-    const novoEstoque = estoquesAtualizados[cor.product_color_id];
-    if (novoEstoque === undefined || novoEstoque === "") {
-      return alert("Insira o novo valor antes de atualizar.");
-    }
-
-    try {
-      const response = await fetch(
-        `http://localhost:3005/api/product-colors/${cor.product_color_id}`,
-        {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            stock_quantity: parseInt(novoEstoque),
-          }),
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error("Falha ao atualizar o estoque");
-      }
-
-      alert("✅ Estoque atualizado com sucesso!");
-
-      // Atualiza visualmente a UI
-      const coresAtualizadas = produto.colors.map((c) =>
-        c.product_color_id === cor.product_color_id
-          ? { ...c, stock_quantity: parseInt(novoEstoque) }
-          : c
-      );
-      setProduto({ ...produto, colors: coresAtualizadas });
-
-      // Limpa o valor do campo
-      setEstoquesAtualizados((prev) => ({
-        ...prev,
-        [cor.product_color_id]: "",
-      }));
-    } catch (err) {
-      console.error("Erro ao atualizar estoque:", err);
-      alert("❌ Erro ao atualizar estoque!");
-    }
-  };
-
-  return (
-    <div className="produto-pesquisa-container">
-      <h2>🔍 Pesquisar Produto</h2>
-      <div className="search-section">
-        <input
-          type="text"
-          placeholder="Digite o nome do produto"
-          value={nome}
-          onChange={(e) => setNome(e.target.value)}
-        />
-        <button onClick={buscarProduto}>Buscar</button>
+  return <div className="admin-customers">
+    <header className="product-page-heading"><p>CLIENTES</p><h1>Gestão de clientes</h1><span>Pesquise clientes e consulte os pedidos associados à respetiva conta.</span></header>
+    {error && <p className="orders-feedback orders-feedback-error" role="alert">{error}</p>}
+    <div className="customers-workspace">
+      <div className="customers-list">
+        <h2>Clientes</h2>
+        <label>Pesquisar por nome ou email<input type="search" value={search} onChange={event => { setSearch(event.target.value); setPage(1); }} /></label>
+        {loading ? <p role="status">A carregar clientes...</p> : result.customers.length === 0 ? <p>Nenhum cliente encontrado.</p> :
+          <ul>{result.customers.map(customer => <li key={customer.user_id}><button aria-pressed={selection === customer.user_id} onClick={() => setSelection(customer.user_id)}><strong>{customer.username}</strong><small>{customer.email}</small></button></li>)}</ul>}
+        <div className="customers-pagination"><button disabled={page <= 1} onClick={() => setPage(page - 1)}>Anterior</button><span>Página {page} · {result.total} clientes</span><button disabled={page * result.limit >= result.total} onClick={() => setPage(page + 1)}>Seguinte</button></div>
       </div>
-
-      {produto && produto.name && (
-        <div className="produto-detalhes">
-          <img
-            src={produto.primary_image_url}
-            alt={produto.name}
-            style={{ maxWidth: "300px", marginBottom: "20px" }}
-          />
-          <div className="info">
-            <h3>{produto.name}</h3>
-            <p>
-              <strong>Categoria:</strong> {produto.category_name}
-            </p>
-            <p>
-              <strong>Preço:</strong> MZN {produto.price}
-            </p>
-            <p>
-              <strong>Descrição:</strong> {produto.description}
-            </p>
-
-            <h4>Cores e Estoques:</h4>
-            <table>
-              <thead>
-                <tr>
-                  <th>Cor</th>
-                  <th>Imagens</th>
-                  <th>Estoque Atual</th>
-                  <th>Novo Estoque</th>
-                  <th>Upload Imagem</th>
-                  <th>Ações</th>
-                </tr>
-              </thead>
-              <tbody>
-                {produto.colors?.map((cor, i) => (
-                  <tr key={i}>
-                    <td>
-                      <span
-                        className="cor-box"
-                        style={{ backgroundColor: cor.hex_code }}
-                      />
-                      {cor.name}
-                    </td>
-
-                    <td>
-                      {cor.images && cor.images.length > 0 ? (
-                        cor.images.map((img, idx) => (
-                          <div key={idx} style={{ marginBottom: "8px" }}>
-                            <img
-                              src={img.image_url}
-                              alt={`Cor ${cor.name}`}
-                              style={{
-                                width: "60px",
-                                height: "60px",
-                                objectFit: "cover",
-                                border: img.is_primary
-                                  ? "2px solid gold"
-                                  : "1px solid #ccc",
-                                borderRadius: "6px",
-                                marginRight: "8px",
-                              }}
-                            />
-                            {img.is_primary && (
-                              <span
-                                style={{
-                                  fontSize: "12px",
-                                  color: "green",
-                                  fontWeight: "bold",
-                                }}
-                              >
-                                ⭐ Principal
-                              </span>
-                            )}
-                            <br />
-                            <button
-                              onClick={async () => {
-                                try {
-                                  console.log("Imagem:", img); // 👈 veja se image_id aparece
-                                  const res = await fetch(
-                                    `http://localhost:3005/api/product-images/set-primary/${img.image_id}`,
-                                    { method: "PUT" }
-                                  );
-                                  if (res.ok) {
-                                    alert("✅ Definido como imagem principal!");
-                                    buscarProduto(); // Recarrega
-                                  } else {
-                                    alert(
-                                      "❌ Falha ao definir imagem principal"
-                                    );
-                                  }
-                                } catch (err) {
-                                  console.error(err);
-                                  alert("Erro ao definir imagem principal");
-                                }
-                              }}
-                            >
-                              Definir como Principal
-                            </button>
-                          </div>
-                        ))
-                      ) : (
-                        <span>Sem imagens</span>
-                      )}
-                    </td>
-
-                    <td>{cor.stock_quantity}</td>
-
-                    <td>
-                      <input
-                        type="number"
-                        min="0"
-                        value={estoquesAtualizados[cor.product_color_id] || ""}
-                        onChange={(e) =>
-                          setEstoquesAtualizados((prev) => ({
-                            ...prev,
-                            [cor.product_color_id]: e.target.value,
-                          }))
-                        }
-                      />
-                    </td>
-
-                    <td>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        onChange={(e) =>
-                          setImagensSelecionadas((prev) => ({
-                            ...prev,
-                            [cor.product_color_id]: e.target.files[0],
-                          }))
-                        }
-                      />
-                      <button
-                        onClick={() => handleUploadImagem(cor)}
-                        style={{
-                          marginTop: 6,
-                          padding: "4px 8px",
-                          fontSize: "12px",
-                          background: "#10b981",
-                          color: "white",
-                          border: "none",
-                          borderRadius: "4px",
-                          cursor: "pointer",
-                        }}
-                      >
-                        Upload
-                      </button>
-                    </td>
-
-                    <td>
-                      <button onClick={() => atualizarEstoque(cor)}>
-                        Atualizar
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
+      <div className="customers-detail">
+        {!selection ? <p>Selecione um cliente para ver o contacto e os pedidos.</p> : !detail ? (!error && <p role="status">A carregar histórico...</p>) : <>
+          <h2>{detail.customer.username}</h2><p>{detail.customer.email}</p>
+          <h3>Histórico de pedidos</h3>
+          <p>Os pedidos são apresentados conforme a conta registada no pedido.</p>
+          {detail.orders.length === 0 ? <p>Sem pedidos associados.</p> :
+            <div className="stock-table-scroll"><table className="stock-data-table"><thead><tr><th>Pedido</th><th>Data</th><th>Contacto no pedido</th><th>Pagamento</th><th>Total</th><th></th></tr></thead><tbody>
+              {detail.orders.map(order => <tr key={order.order_id}><td>#{order.order_id}</td><td>{order.order_date ? new Date(order.order_date).toLocaleDateString('pt-PT') : '—'}</td><td>{order.phone || '—'}</td><td>{order.payment_status || '—'}</td><td>{order.total_amount} MZN</td><td><Link to={`/admin/pedido/detalhe/${order.order_id}`}>Detalhes</Link></td></tr>)}
+            </tbody></table></div>}
+        </>}
+      </div>
     </div>
-  );
+  </div>;
 }

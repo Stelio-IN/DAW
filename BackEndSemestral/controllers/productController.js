@@ -394,19 +394,22 @@ const ProductHistory = async (req, res) => {
         o.total_amount,
 
         -- 🔢 TOTAL DE ITENS DO PEDIDO
-        SUM(oi.quantity) AS quantidade,
+        COALESCE(SUM(oi.quantity), 0) + COALESCE((SELECT SUM(ji.quantity) FROM jibbitz_order_items ji WHERE ji.order_id = o.order_id), 0) AS quantidade,
 
         -- 🔥 UM PRODUTO QUALQUER DO PEDIDO (apenas para exibir na lista)
-        (
+        COALESCE((
           SELECT p.name
           FROM orderitems oi2
           INNER JOIN products p ON oi2.product_id = p.product_id
           WHERE oi2.order_id = o.order_id
           LIMIT 1
-        ) AS nome_produto,
+        ), (
+          SELECT j.name FROM jibbitz_order_items ji JOIN jibbitz j ON j.jibbitz_id = ji.jibbitz_id
+          WHERE ji.order_id = o.order_id ORDER BY ji.id LIMIT 1
+        )) AS nome_produto,
 
         -- 🔥 IMAGEM PRINCIPAL DO PRIMEIRO PRODUTO
-        (
+        COALESCE((
           SELECT pi.image_url
           FROM orderitems oi3
           INNER JOIN productcolors pc ON oi3.product_id = pc.product_id
@@ -415,7 +418,11 @@ const ProductHistory = async (req, res) => {
           WHERE oi3.order_id = o.order_id
             AND pi.is_primary = 1
           LIMIT 1
-        ) AS primary_image_url
+        ), (
+          SELECT image.image_url FROM jibbitz_order_items ji
+          JOIN jibbitz_images image ON image.jibbitz_id = ji.jibbitz_id AND image.is_primary = 1
+          WHERE ji.order_id = o.order_id ORDER BY ji.id LIMIT 1
+        )) AS primary_image_url
 
       FROM orders o
       LEFT JOIN orderitems oi 
@@ -520,11 +527,11 @@ const ProductHistoryByOrderId = async (req, res) => {
         oi.product_id,
         p.name AS nome_produto,
         p.description,
-        p.price AS preco_unitario,
+        oi.unit_price AS preco_unitario,
         g.gender_id,
         g.name AS gender_name,
         oi.quantity,
-        COALESCE(oi.total_com_promocao, oi.total_sem_promocao, 0) AS valor_pago,
+        CASE WHEN oi.total_com_promocao > 0 THEN oi.total_com_promocao ELSE COALESCE(oi.total_sem_promocao, 0) END AS valor_pago,
 
         pc.product_color_id,
         col.name AS color_name,
@@ -558,30 +565,17 @@ const ProductHistoryByOrderId = async (req, res) => {
       }
     );
 
-    if (result.length === 0) {
+    const storedOrder = await db.Order.findByPk(orderId, {
+      attributes: ['order_id', 'customer_name', 'phone', 'address', 'city', 'province', 'country', 'postal_code', 'subtotal', 'discount_amount', 'shipping_amount', 'total_amount', 'payment_method', 'payment_status', 'order_date'],
+    });
+    if (!storedOrder) {
       return res.status(404).json({
-        error: "Nenhum item encontrado para esse pedido.",
+        error: "Pedido não encontrado.",
       });
     }
 
     // 🏗 Organiza a resposta agrupando info do pedido e itens
-    const orderInfo = {
-      order_id: result[0].order_id,
-      customer_name: result[0].customer_name,
-      phone: result[0].phone,
-      address: result[0].address,
-      city: result[0].city,
-      province: result[0].province,
-      country: result[0].country,
-      postal_code: result[0].postal_code,
-      subtotal: result[0].subtotal,
-      discount_amount: result[0].discount_amount,
-      shipping_amount: result[0].shipping_amount,
-      total_amount: result[0].total_amount,
-      payment_method: result[0].payment_method,
-      payment_status: result[0].payment_status,
-      order_date: result[0].order_date,
-    };
+    const orderInfo = storedOrder.toJSON();
 
     const items = result.map(item => ({
       order_item_id: item.order_item_id,
@@ -600,7 +594,15 @@ const ProductHistoryByOrderId = async (req, res) => {
       primary_image_url: item.primary_image_url,
     }));
 
-    res.status(200).json({ orderInfo, items });
+    const jibbitzItems = await db.sequelize.query(
+      `SELECT ji.id AS order_item_id, j.name AS nome_produto, j.description,
+        CASE WHEN ji.is_on_promotion = 1 THEN ji.promo_unit_price ELSE ji.base_price END AS preco_unitario,
+        ji.quantity, CASE WHEN ji.is_on_promotion = 1 THEN ji.total_promo_price ELSE ji.total_base_price END AS valor_pago,
+        (SELECT image_url FROM jibbitz_images WHERE jibbitz_id = ji.jibbitz_id AND is_primary = 1 LIMIT 1) AS primary_image_url
+       FROM jibbitz_order_items ji JOIN jibbitz j ON j.jibbitz_id = ji.jibbitz_id WHERE ji.order_id = :orderId ORDER BY ji.id`,
+      { replacements: { orderId }, type: db.sequelize.QueryTypes.SELECT }
+    );
+    res.status(200).json({ orderInfo, items: [...items, ...jibbitzItems] });
 
   } catch (error) {
     console.error("Erro ao buscar os itens do pedido:", error);

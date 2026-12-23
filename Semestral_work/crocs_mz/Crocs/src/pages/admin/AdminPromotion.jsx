@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { adminFetch as fetch } from '../../services/adminFetch';
 import '../../assets/style/AdminPromotions.css';
 import { Check, Plus, Search, Tag, Trash2 } from 'lucide-react';
 
@@ -10,8 +11,14 @@ const AdminPromotions = () => {
   const [products, setProducts] = useState([]);
 
   const [selectedPromotion, setSelectedPromotion] = useState(null);
+  const [catalog, setCatalog] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
-  const [filteredProduct, setFilteredProduct] = useState(null);
+  const [productId, setProductId] = useState('');
+  const [colorId, setColorId] = useState('');
+  const [sizeId, setSizeId] = useState('');
+  const [level, setLevel] = useState('product');
+  const [associationError, setAssociationError] = useState('');
+  const [associating, setAssociating] = useState(false);
   const [promotionSearch, setPromotionSearch] = useState('');
 
   const [form, setForm] = useState({
@@ -28,15 +35,23 @@ const AdminPromotions = () => {
   }, []);
 
   const loadAll = async () => {
-    const [p1, p2, p3] = await Promise.all([
-      fetch(`${API}/product-promotions`).then(r => r.json()),
-      fetch(`${API}/product-product-promotions`).then(r => r.json()),
-      fetch(`${API}/product-colors/prod-info`).then(r => r.json()),
-    ]);
-
-    setPromotions(p1);
-    setProductPromotions(p2);
-    setProducts(p3);
+    try {
+      const responses = await Promise.all([
+        fetch(`${API}/product-promotions`),
+        fetch(`${API}/product-product-promotions`),
+        fetch(`${API}/product-colors/prod-info`),
+        fetch(`${API}/products`),
+      ]);
+      if (responses.some(response => !response.ok)) throw new Error('Não foi possível carregar as promoções e produtos.');
+      const [p1, p2, p3, p4] = await Promise.all(responses.map(response => response.json()));
+      setPromotions(p1);
+      setProductPromotions(p2);
+      setProducts(p3);
+      setCatalog(p4);
+    } catch (error) {
+      console.error(error);
+      setAssociationError('Não foi possível carregar as promoções e produtos.');
+    }
   };
 
   /* ================= HELPERS ================= */
@@ -51,10 +66,8 @@ const AdminPromotions = () => {
     if (a.product_name) return a.product_name;
 
     const found = products.find(p =>
-      p.product_colors?.some(pc =>
-        pc.product_color_id === a.product_color_id ||
-        pc.Sizes?.some(sz => sz.product_color_size_id === a.product_color_size_id)
-      )
+      p.product_color_id === a.product_color_id ||
+      p.Sizes?.some(sz => sz.product_color_size_id === a.product_color_size_id)
     );
 
     return found?.product_name || '—';
@@ -68,21 +81,32 @@ const AdminPromotions = () => {
       ? `${API}/product-promotions/${selectedPromotion.promotion_id}`
       : `${API}/product-promotions`;
 
-    await fetch(url, {
-      method,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(form),
-    });
-
-    resetForm();
-    loadAll();
+    try {
+      const response = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      });
+      if (!response.ok) throw new Error('Não foi possível guardar a promoção.');
+      resetForm();
+      await loadAll();
+    } catch (error) {
+      console.error(error);
+      setAssociationError('Não foi possível guardar a promoção.');
+    }
   };
 
   const deletePromotion = async (id) => {
     if (!window.confirm('Eliminar promoção?')) return;
-    await fetch(`${API}/product-promotions/${id}`, { method: 'DELETE' });
-    resetForm();
-    loadAll();
+    try {
+      const response = await fetch(`${API}/product-promotions/${id}`, { method: 'DELETE' });
+      if (!response.ok) throw new Error('Não foi possível eliminar a promoção.');
+      resetForm();
+      await loadAll();
+    } catch (error) {
+      console.error(error);
+      setAssociationError('Não foi possível eliminar a promoção.');
+    }
   };
 
   const resetForm = () => {
@@ -97,26 +121,45 @@ const AdminPromotions = () => {
     });
   };
 
-  const associatePromotion = async (item, level) => {
-    if (!selectedPromotion) return alert('Selecione uma promoção');
-
-    await fetch(`${API}/product-product-promotions`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        promotion_id: selectedPromotion.promotion_id,
-        product_id: item.product_id,
-        product_color_id: level !== 'product' ? item.product_color_id : null,
-        product_color_size_id: level === 'size' ? item.product_color_size_id : null,
-      }),
-    });
-
-    loadAll();
+  const associatePromotion = async (event) => {
+    event.preventDefault();
+    const id = level === 'product' ? productId : level === 'color' ? colorId : sizeId;
+    if (!selectedPromotion || !id) {
+      setAssociationError('Selecione a promoção e o produto, cor ou tamanho que pretende associar.');
+      return;
+    }
+    const key = level === 'product' ? 'product_id' : level === 'color' ? 'product_color_id' : 'product_color_size_id';
+    if (currentAssociations.some(association => Number(association[key]) === Number(id))) {
+      setAssociationError('Esta associação já existe nesta promoção.');
+      return;
+    }
+    setAssociating(true);
+    setAssociationError('');
+    try {
+      const response = await fetch(`${API}/product-product-promotions`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ promotion_id: selectedPromotion.promotion_id, [key]: Number(id) }),
+      });
+      if (!response.ok) throw new Error('Não foi possível associar.');
+      await loadAll();
+    } catch (error) {
+      console.error(error);
+      setAssociationError('Não foi possível associar. Verifique a ligação e tente novamente.');
+    } finally {
+      setAssociating(false);
+    }
   };
 
   const removeAssociation = async (id) => {
-    await fetch(`${API}/product-product-promotions/${id}`, { method: 'DELETE' });
-    loadAll();
+    try {
+      const response = await fetch(`${API}/product-product-promotions/${id}`, { method: 'DELETE' });
+      if (!response.ok) throw new Error('Não foi possível remover a associação.');
+      await loadAll();
+    } catch (error) {
+      console.error(error);
+      setAssociationError('Não foi possível remover a associação.');
+    }
   };
 
   /* ================= FILTERS ================= */
@@ -125,18 +168,12 @@ const AdminPromotions = () => {
     p => p.promotion_id === selectedPromotion?.promotion_id
   );
 
-  const handleSearch = (term) => {
-    setSearchTerm(term);
-    if (!term) return setFilteredProduct(null);
-
-    const found = products.find(p =>
-      p.product_name.toLowerCase().includes(term.toLowerCase())
-    );
-
-    setFilteredProduct(found || null);
-  };
-
   /* ================= UI ================= */
+  const matchingProducts = catalog.filter(product =>
+    product.name.toLocaleLowerCase('pt').includes(searchTerm.trim().toLocaleLowerCase('pt'))
+  );
+  const availableColors = products.filter(product => String(product.product_id) === productId);
+  const chosenColor = availableColors.find(color => String(color.product_color_id) === colorId);
   const visiblePromotions = promotions.filter(p => p.name.toLocaleLowerCase('pt').includes(promotionSearch.trim().toLocaleLowerCase('pt')));
   const dateInputValue = (value) => {
     if (!value) return '';
@@ -179,6 +216,16 @@ const AdminPromotions = () => {
           <div className="promotion-save-row"><button onClick={savePromotion}><Check size={17} /> Salvar promoção</button></div>
           <div className="promotion-associations">
           <div className="promotion-section-heading"><h3>Produtos associados</h3><span>{currentAssociations.length} associações</span></div>
+          {associationError && <p className="orders-feedback orders-feedback-error" role="alert">{associationError}</p>}
+          {selectedPromotion && <form className="promotion-associate-form" onSubmit={associatePromotion}>
+            <h4>Associar produto, cor ou tamanho</h4>
+            <label>Pesquisar produto<input type="search" value={searchTerm} onChange={event => setSearchTerm(event.target.value)} placeholder="Nome do produto" /></label>
+            <label>Produto<select value={productId} onChange={event => { setProductId(event.target.value); setColorId(''); setSizeId(''); }}><option value="">Selecione um produto</option>{matchingProducts.map(product => <option key={product.product_id} value={product.product_id}>{product.name}</option>)}</select></label>
+            <label>Aplicar a<select value={level} onChange={event => { setLevel(event.target.value); setColorId(''); setSizeId(''); }}><option value="product">Produto inteiro</option><option value="color">Cor específica</option><option value="size">Tamanho específico</option></select></label>
+            {level !== 'product' && <label>Cor<select value={colorId} onChange={event => { setColorId(event.target.value); setSizeId(''); }}><option value="">Selecione uma cor</option>{availableColors.map(color => <option key={color.product_color_id} value={color.product_color_id}>{color.Color.name}</option>)}</select></label>}
+            {level === 'size' && <label>Tamanho<select value={sizeId} onChange={event => setSizeId(event.target.value)}><option value="">Selecione um tamanho</option>{(chosenColor?.Sizes || []).map(size => <option key={size.product_color_size_id} value={size.product_color_size_id}>{size.size} {size.sku ? `(${size.sku})` : ''}</option>)}</select></label>}
+            <button type="submit" disabled={associating}><Plus size={16} /> {associating ? 'A associar...' : 'Associar à promoção'}</button>
+          </form>}
           {!selectedPromotion ? (
             <p className="hint">Selecione uma promoção</p>
           ) : currentAssociations.length === 0 ? (

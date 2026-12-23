@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import './src/index.css'; 
 import { FavoritesProvider } from "./src/context/FavoritesContext.jsx";
 
@@ -91,10 +91,11 @@ function MainApp() {
 
             {/* Rotas de admin protegidas */}
             <Route path="/admin" element={
-             // <AdminRoute>
+              <AdminRoute>
                 <AdminLayout />
-              // </AdminRoute>
+              </AdminRoute>
             }>
+              <Route index element={<Navigate to="dashboard" replace />} />
               <Route path="dashboard" element={<AdminDashBoard />} />
               <Route path="Pedidos" element={<AdminPedidos />} />
               <Route path="pedido/detalhe/:IdPedido?" element={<AdminDetalhePedido />} />

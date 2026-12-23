@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { adminFetch as fetch } from '../../services/adminFetch';
 import { Star, Pencil, Trash2, Check, ArrowRight, Image as ImageIcon } from 'lucide-react';
 import AssociationProductPicker from '../../component/AssociationProductPicker';
 import '../../assets/style/AdminProductImages.css';

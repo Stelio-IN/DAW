@@ -2839,4 +2839,125 @@
     animation: none;
     transition: none;
   }
+
+  .admin-layout .customers-workspace {
+    display: grid;
+    grid-template-columns: minmax(240px, 0.8fr) minmax(0, 1.8fr);
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid var(--admin-border);
+    border-radius: 16px;
+    box-shadow: var(--admin-shadow);
+  }
+
+  .admin-layout :is(.customers-list, .customers-detail) {
+    min-width: 0;
+    padding: 28px;
+  }
+
+  .admin-layout .customers-list {
+    background: #f8faf6;
+    border-right: 1px solid var(--admin-border);
+  }
+
+  .admin-layout .customers-list label,
+  .admin-layout .promotion-associate-form label {
+    display: grid;
+    gap: 8px;
+    font-size: 12px;
+  }
+
+  .admin-layout .customers-list ul {
+    display: grid;
+    gap: 8px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .admin-layout .admin-customers .customers-list li button {
+    display: grid;
+    gap: 5px;
+    width: 100%;
+    text-align: left;
+    background: #fff;
+    color: var(--admin-text);
+    border: 1px solid var(--admin-border);
+  }
+
+  .admin-layout .admin-customers .customers-list li button[aria-pressed="true"] {
+    border-color: #a6c283;
+    background: #f0f6e9;
+  }
+
+  .admin-layout .customers-list small {
+    color: var(--admin-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .admin-layout .customers-pagination,
+  .admin-layout .fulfillment-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .admin-layout .customers-pagination span {
+    font-size: 11px;
+    color: var(--admin-muted);
+  }
+
+  .admin-layout .customers-detail .stock-data-table {
+    min-width: 650px;
+  }
+
+  .admin-layout .promotion-associate-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin: 18px 0 24px;
+    padding: 18px;
+    border: 1px solid var(--admin-border);
+    border-radius: 10px;
+    background: #f8faf6;
+  }
+
+  .admin-layout .promotion-associate-form h4 {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+
+  .admin-layout .promotion-associate-form button {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .admin-layout .fulfillment-card p,
+  .admin-layout .fulfillment-card li {
+    color: var(--admin-muted);
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .admin-layout .fulfillment-card h4 {
+    margin: 20px 0 10px;
+  }
+
+  @media (max-width: 900px) {
+    .admin-layout .customers-workspace {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .admin-layout .customers-list {
+      border-right: 0;
+      border-bottom: 1px solid var(--admin-border);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .admin-layout .promotion-associate-form {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
 }

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { adminFetch as fetch } from '../../services/adminFetch';
 import AssociationProductPicker from '../../component/AssociationProductPicker';
 import '../../assets/style/AdminCoresProduto.css';
 

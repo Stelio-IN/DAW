@@ -7,7 +7,7 @@ import { processOrder } from './services/orderService.js';
   try {
     const { customer, cart, paymentMethod } = req.body;
 
-    const result = await processOrder(customer, cart, paymentMethod);
+    const result = await processOrder({ ...customer, id: req.user.user_id }, cart, paymentMethod);
 
     res.status(201).json({
       message: 'Pedido criado com sucesso!',
@@ -25,7 +25,7 @@ const createOrder = async (req, res) => {
 
     // Para teste, não chamamos nenhuma API externa
     // Só simulamos que o pagamento foi concluído
-    const result = await processOrder(customer, cart, paymentMethod);
+    const result = await processOrder({ ...customer, id: req.user.user_id }, cart, paymentMethod);
 
     // Simula que o pagamento foi bem sucedido
     // Atualizamos o status do pedido para 'paid' apenas para teste

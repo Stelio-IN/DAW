@@ -6,7 +6,7 @@ O painel utiliza uma paleta verde Crocs, cartões, tabelas e formulários
 consistentes. Os estilos partilhados estão em
 `src/assets/style/admin-theme.css`, limitados a `.admin-layout` para não
 alterar a loja. O menu permite recolher a barra lateral e destaca a página
-ativa. As rotas, os dados e as operações existentes continuam inalterados.
+ativa.
 
 A secção Produtos partilha cabeçalhos e etapas visuais para selecionar artigos,
 associar cores, adicionar variações e organizar imagens. Na listagem, o artigo
@@ -44,6 +44,25 @@ seletor pesquisável de cores e uma tabela dinâmica dos tamanhos da cor
 selecionada. As alterações por guardar são mantidas ao alternar entre cores;
 a atualização continua a usar a API existente, somando a quantidade indicada
 ao estoque e permitindo definir ou remover o preço específico.
+
+## Segurança e acompanhamento administrativo
+
+As operações administrativas exigem uma sessão com perfil `admin` validado
+no servidor. Reinicie o backend e volte a iniciar sessão após atualizar a
+aplicação. Clientes podem ser pesquisados por nome ou email; o histórico
+mostra apenas os pedidos associados ao seu utilizador na base de dados.
+Pedidos antigos associados incorretamente não são reatribuídos automaticamente.
+
+O acompanhamento de entrega é independente do pagamento: pendente, em
+preparação, enviado, entregue ou cancelado. Cancelar a entrega não reembolsa
+o pagamento nem devolve produtos ao estoque. Pedidos antigos ficam como
+«Não registado» até um administrador iniciar o acompanhamento.
+
+**A migração não foi aplicada automaticamente.** Para ativar o acompanhamento,
+faça primeiro uma cópia de segurança, confirme a base de dados de destino e
+revise e execute manualmente [a migração SQL](../../../BackEndSemestral/migrations/20261223_order_fulfillment.sql)
+no MySQL, por exemplo através do phpMyAdmin. Sem a migração, os detalhes dos
+pedidos continuam acessíveis, mas o acompanhamento apresentará um erro.
 
 ## Aplicação instalável (PWA)
 

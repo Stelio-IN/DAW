@@ -15,7 +15,10 @@ const createUser = async (req, res) => {
       tipo_usuario: 'comum',
     });
 
-    res.status(201).json({ message: 'Usuário criado com sucesso', user });
+    res.status(201).json({
+      message: 'Usuário criado com sucesso',
+      user: { user_id: user.user_id, username: user.username, email: user.email, tipo_usuario: user.tipo_usuario },
+    });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { adminFetch as fetch } from '../../services/adminFetch';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Check, Package, Plus } from 'lucide-react';
 import '../../assets/style/AdminAdicionarProduto.css';

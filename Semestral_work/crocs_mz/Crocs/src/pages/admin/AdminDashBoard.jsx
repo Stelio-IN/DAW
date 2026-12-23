@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { adminFetch as fetch } from "../../services/adminFetch";
 import { FiUsers, FiDollarSign, FiBox, FiShoppingCart } from "react-icons/fi";
 import {
   LineChart,

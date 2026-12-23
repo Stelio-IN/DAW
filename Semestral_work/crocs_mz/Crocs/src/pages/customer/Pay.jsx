@@ -100,7 +100,7 @@ if (invalidItems.length > 0) {
   // Cria objeto do cliente
   const loggedUser = getUser();
   const customer = {
-      id: loggedUser?.id || 8, // teste
+      id: loggedUser?.user_id,
     deliveryInfo: {
       first_name: firstName,
       last_name: lastName,
@@ -117,7 +117,7 @@ if (invalidItems.length > 0) {
   try {
     const response = await fetch("http://localhost:3005/api/orders/", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${loggedUser?.token || ""}` },
       body: JSON.stringify({
         customer,
         cart: cartPrepared,   // envia cart preparado

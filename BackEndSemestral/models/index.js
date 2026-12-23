@@ -270,7 +270,7 @@ db.JibbitzPromotionSale.belongsTo(db.Jibbitz, { foreignKey: 'jibbitz_id' });
 // =====================
 // Conexão + Sync
 // =====================
-(async () => {
+if (process.env.NODE_ENV !== 'test') (async () => {
   try {
     await sequelize.authenticate();
     console.log('Conexão com o banco de dados estabelecida.');

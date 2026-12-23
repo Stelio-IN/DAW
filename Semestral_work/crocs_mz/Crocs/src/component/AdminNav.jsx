@@ -46,14 +46,13 @@ const AdminNav = () => {
         { label: 'Associar produto a imagem', path: 'produto/associar-produto-imagem' },
       ],
     },
-    /*{
-      label: 'Usuários',
+    {
+      label: 'Clientes',
       icon: Users,
       children: [
-        { label: 'Todos os Usuários', path: 'usuarios' },
-        { label: 'Detalhe do Usuário', path: 'usuario/detalhe' },
+        { label: 'Todos os clientes', path: 'usuarios' },
       ],
-    },*/
+    },
     {
       label: 'Gestão de Estoque',
       icon: BarChart3,

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { adminFetch as fetch } from "../../services/adminFetch";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, Check, Package, Search } from "lucide-react";
 import "../../assets/style/AdminGerirEstoqueProduto.css";
@@ -87,7 +88,7 @@ export default function AdminProdutoDetalhe() {
     setSavingId(sizeId);
     setFeedback(null);
     try {
-      const response = await fetch(`http://localhost:3005/api/product-color-sizes/${sizeId}`, {
+      const response = await fetch(`http://localhost:3005/api/product-color-size/${sizeId}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),

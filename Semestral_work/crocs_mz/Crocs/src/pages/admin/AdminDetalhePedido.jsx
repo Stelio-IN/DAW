@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { adminFetch as fetch } from '../../services/adminFetch';
+import OrderFulfillment from '../../component/OrderFulfillment';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, CalendarDays, CreditCard, MapPin, Package, Printer, Search, UserRound } from 'lucide-react';
 import '../../assets/style/AdminDetalhePedido.css';
@@ -73,12 +75,12 @@ const OrderDetailScreen = () => {
         <div><p>VENDAS / PEDIDOS</p><h1>Detalhes do pedido</h1><span>Consulte os artigos, os dados do cliente e o pagamento.</span></div>
         <div className="order-actions">
           <Link className="product-secondary-link" to="/admin/pedidos"><ArrowLeft size={17} /> Todos os pedidos</Link>
-          {IdPedido && orderInfo && !loading && !erro && items.length > 0 && <button className="order-detail-print" onClick={() => window.print()}><Printer size={17} /> Imprimir</button>}
+          {IdPedido && orderInfo && !loading && !erro && <button className="order-detail-print" onClick={() => window.print()}><Printer size={17} /> Imprimir</button>}
         </div>
       </header>
   );
 
-  if (!IdPedido || loading || erro || !orderInfo || items.length === 0) {
+  if (!IdPedido || loading || erro || !orderInfo) {
     return <div className="order-detail-container admin-order-detail">
       {header}
       {!IdPedido ? <p className="empty-message">Selecione um pedido ou pesquise pelo ID.</p> :
@@ -102,6 +104,7 @@ const OrderDetailScreen = () => {
         <div className="order-detail-card">
           <div className="order-detail-card-heading"><h3><Package size={19} /> Artigos do pedido</h3><span>{items.length} artigos</span></div>
           <div className="order-detail-items">
+            {items.length === 0 && <p>Nenhum artigo registado neste pedido.</p>}
             {items.map((item, i) => (
               <div key={i} className="order-detail-item">
                 <div className="order-detail-image">{item.primary_image_url ? <img src={item.primary_image_url} alt={item.nome_produto} /> : <Package size={30} />}</div>
@@ -127,6 +130,7 @@ const OrderDetailScreen = () => {
         </div>
         </div>
         <aside className="order-detail-aside">
+          <OrderFulfillment orderId={IdPedido} />
           <div className="order-detail-card">
             <h3><UserRound size={18} /> Cliente</h3>
             <p className="order-detail-customer-name">{orderInfo.customer_name || 'Não informado'}</p>

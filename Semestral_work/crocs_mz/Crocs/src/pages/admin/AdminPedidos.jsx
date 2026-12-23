@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from "react";
+import { adminFetch as fetch } from "../../services/adminFetch";
 import "../../assets/style/AdminPedidos.css";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, ChevronLeft, ChevronRight, Package, RefreshCw, Search, ShoppingBag } from "lucide-react";

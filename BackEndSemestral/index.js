@@ -25,6 +25,8 @@ import jibbitzRoutes from './routes/jibbitzRoutes.js';
 import routerProductColorSize from './routes/productColorSizeRoutes.js';
 import routerProductPromotion from './routes/productPromotionRoutes.js';
 import routerPromotion from './routes/promotionRoutes.js';
+import { authenticateToken, requireAdmin, adminForWrites } from './middleware/authMiddleware.js';
+import adminRoutes from './routes/adminRoutes.js';
 
 
 
@@ -45,21 +47,22 @@ app.use(express.urlencoded({ extended: true }));
 
 // Rotas
 app.use('/api/users', routerUser);
-app.use('/api/products', routerProduct);
-app.use('/api/categories', routerCategory);
-app.use('/api/colors', routerColor);
-app.use('/api/product-colors', routerProductColor);
-app.use('/api/product-color-size', routerProductColorSize);
-app.use('/api/product-images', routerProductImage);
-app.use('/api/product-product-promotions', routerProductPromotion);
-app.use('/api/product-promotions', routerPromotion);
+app.use('/api/admin', adminRoutes);
+app.use('/api/products', adminForWrites, routerProduct);
+app.use('/api/categories', adminForWrites, routerCategory);
+app.use('/api/colors', adminForWrites, routerColor);
+app.use('/api/product-colors', adminForWrites, routerProductColor);
+app.use('/api/product-color-size', authenticateToken, requireAdmin, routerProductColorSize);
+app.use('/api/product-images', adminForWrites, routerProductImage);
+app.use('/api/product-product-promotions', adminForWrites, routerProductPromotion);
+app.use('/api/product-promotions', adminForWrites, routerPromotion);
 app.use('/api/orders', routerOrder);
 app.use('/api/orderitems', routerOrderItem);
-app.use('/api/gender', routerGender);
-app.use('/api/sizes', routerSize);
-app.use('/api/sizesType', routerSizeType);
+app.use('/api/gender', adminForWrites, routerGender);
+app.use('/api/sizes', adminForWrites, routerSize);
+app.use('/api/sizesType', adminForWrites, routerSizeType);
 app.use('/api', paymentRoutes);
-app.use('/api/images', imageUploadRoutes);
+app.use('/api/images', authenticateToken, requireAdmin, imageUploadRoutes);
 app.use('/api/jibbitz', jibbitzRoutes);
 
 // Rota de teste

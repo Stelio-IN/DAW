@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import productController from '../controllers/productController.js';
+import { authenticateToken, requireAdmin } from '../middleware/authMiddleware.js';
 
 const router = Router();
 
@@ -11,9 +12,9 @@ router.delete('/:id', productController.deleteProduct);
 router.get('/pr', productController.products);
 router.get('/pr/filters', productController.filterProducts);
 router.get('/pr/:id', productController.getProductsEspecific);
-router.get('/compras', productController.ProductHistory);
-router.get('/comprasUsuario', productController.UsuarioProductHistory);
-router.get('/compras/:orderId', productController.ProductHistoryByOrderId);
+router.get('/compras', authenticateToken, requireAdmin, productController.ProductHistory);
+router.get('/comprasUsuario', authenticateToken, productController.UsuarioProductHistory);
+router.get('/compras/:orderId', authenticateToken, requireAdmin, productController.ProductHistoryByOrderId);
 router.get('/pr/byCategories/:categoryIds', productController.getProductsByCategories);
 router.get('/pr/byColor/:colorId', productController.getProductsByColor);
 router.get('/pr/byPrice/:min/:max', productController.getProductsByPrice);
@@ -22,6 +23,7 @@ router.get('/pr/pr/byNav', productController.getProductsFilteredMenu);
 router.get('/pr/byGender/:genderId', productController.getProductsByGender);
 
 // Administração
+router.use(['/faturamento', '/pedido', '/lucro', '/pedidos-promocao', '/perdas-promocao', '/categorias', '/produto', '/estoque'], authenticateToken, requireAdmin);
 router.get('/faturamento/mensal', productController.getFaturamentoMesAtual);
 router.get('/pedido/mensal', productController.getTotalPedidosMensais);
 router.get('/lucro/mensal', productController.getLucroMesAtual);
