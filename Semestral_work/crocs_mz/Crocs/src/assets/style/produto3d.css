@@ -1,0 +1,46 @@
+.produto3d {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  min-height: 300px;
+  background: #fff;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.produto3d__foto,
+.produto3d__tela {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.produto3d__foto {
+  object-fit: contain;
+  padding: 4%;
+}
+
+.produto3d__tela {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.produto3d--pronto .produto3d__tela {
+  opacity: 1;
+  transition: opacity 0.35s ease-out;
+}
+
+/* A foto continua disponível para leitores de ecrã. */
+.produto3d--pronto .produto3d__foto {
+  opacity: 0;
+  transition: opacity 0.2s ease-out 0.35s;
+}
+
+@media (max-width: 768px) {
+  .produto3d {
+    height: 340px;
+  }
+}

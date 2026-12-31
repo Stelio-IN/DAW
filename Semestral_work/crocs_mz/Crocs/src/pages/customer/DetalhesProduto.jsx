@@ -4,6 +4,7 @@ import "../../assets/style/about.css";
 import "../../assets/style/detalhesProduto.css";
 import { useFavorites } from "../../context/FavoritesContext";
 import { isAuthenticated } from "../../services/userStorage.js";
+import Produto3D from "../../component/Produto3D";
 
 const ProdutoDetalhado = () => {
   const { productID } = useParams();
@@ -173,10 +174,10 @@ const ProdutoDetalhado = () => {
         {/* COLUNA ESQUERDA */}
         <div className="col-esquerda">
           <div className="imagem-principal">
-            <img
-              src={imagemPrincipal || "default.png"}
+            <Produto3D
+              src={imagemPrincipal}
+              imagens={corSelecionada?.images?.map((img) => img.image_url) || []}
               alt={product.name}
-              className="principal"
             />
           </div>
 
