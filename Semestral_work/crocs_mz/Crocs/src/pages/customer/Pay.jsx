@@ -100,7 +100,6 @@ if (invalidItems.length > 0) {
   // Cria objeto do cliente
   const loggedUser = getUser();
   const customer = {
-      id: loggedUser?.user_id,
     deliveryInfo: {
       first_name: firstName,
       last_name: lastName,

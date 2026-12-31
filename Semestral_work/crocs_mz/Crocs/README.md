@@ -53,6 +53,14 @@ aplicação. Clientes podem ser pesquisados por nome ou email; o histórico
 mostra apenas os pedidos associados ao seu utilizador na base de dados.
 Pedidos antigos associados incorretamente não são reatribuídos automaticamente.
 
+Os pedidos usam a identidade da sessão no servidor, não um ID enviado pelo
+cliente; a atualização administrativa não permite alterar o utilizador do
+pedido. O registo legado de pagamento também exige sessão; a sua tabela
+atual não associa pagamentos a utilizadores nem confirma o pagamento junto do
+PayPal. Os endpoints antigos `/create-order` e `/capture-order` são restritos
+a administradores. O upload administrativo aceita JPEG, PNG, WebP ou GIF,
+até 5 MB, e verifica a assinatura do ficheiro antes de o enviar.
+
 O acompanhamento de entrega é independente do pagamento: pendente, em
 preparação, enviado, entregue ou cancelado. Cancelar a entrega não reembolsa
 o pagamento nem devolve produtos ao estoque. Pedidos antigos ficam como

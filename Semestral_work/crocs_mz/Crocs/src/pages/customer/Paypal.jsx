@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { getToken } from '../../services/userStorage';
 
 const PayPalButton = ({ totalMZN, onPaymentSuccess, cartItems }) => {
   const [totalUSD, setTotalUSD] = useState(0);
@@ -29,6 +30,7 @@ const PayPalButton = ({ totalMZN, onPaymentSuccess, cartItems }) => {
       if (window.paypal && totalUSD > 0) {
         window.paypal.Buttons({
           createOrder: (data, actions) => {
+            if (!getToken()) throw new Error('Inicie sessão antes de pagar.');
             return actions.order.create({
               purchase_units: [
                 {
@@ -57,16 +59,21 @@ const PayPalButton = ({ totalMZN, onPaymentSuccess, cartItems }) => {
           
               // Enviar os dados para o servidor
               try {
+                const token = getToken();
+                if (!token) throw new Error('Sessão expirada.');
                 const response = await fetch('http://localhost:3005/api/payments', {
                   method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
+                  headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
                   body: JSON.stringify(paymentData),
                 });
           
                 const result = await response.json();
+                if (!response.ok) throw new Error(result.message || 'Falha ao registar pagamento.');
                 console.log('Resposta do servidor:', result);
               } catch (error) {
                 console.error('Erro ao enviar os dados do pagamento:', error);
+                alert('O PayPal concluiu o pagamento, mas não foi possível registá-lo. Contacte o suporte com a referência do PayPal.');
+                return;
               }
           
               if (onPaymentSuccess) {
@@ -76,6 +83,7 @@ const PayPalButton = ({ totalMZN, onPaymentSuccess, cartItems }) => {
           },
           onError: (err) => {
             console.error('Erro no PayPal:', err);
+            alert('Não foi possível iniciar o pagamento. Verifique a sua sessão e tente novamente.');
           },
         }).render('#paypal-button-container');
       }

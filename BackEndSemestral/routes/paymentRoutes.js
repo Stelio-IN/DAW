@@ -1,6 +1,7 @@
 import express from 'express';
 import dbConfig from '../config/db.js'; // Atualize o caminho para o arquivo db.js
 import mysql from 'mysql2/promise';
+import { authenticateToken, requireUser } from '../middleware/authMiddleware.js';
 
 const router = express.Router();
 
@@ -14,7 +15,7 @@ const db = mysql.createPool({
 });
 
 // Rota para salvar os dados do pagamento e itens do pedido
-router.post('/payments', async (req, res) => {
+router.post('/payments', authenticateToken, requireUser, async (req, res) => {
     const { payerName, payerEmail, totalUSD, orderId, cartItems } = req.body;
   
     // Validação inicial dos dados recebidos

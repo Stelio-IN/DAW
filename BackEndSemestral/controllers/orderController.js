@@ -63,6 +63,9 @@ const getOrderById = async (req, res) => {
 };
 
 const updateOrder = async (req, res) => {
+  if (Object.hasOwn(req.body || {}, 'user_id') || Object.hasOwn(req.body || {}, 'order_id')) {
+    return res.status(400).json({ message: 'Não é permitido alterar a identidade ou o cliente do pedido.' });
+  }
   try {
     const [updated] = await Order.update(req.body, {
       where: { order_id: req.params.id },
