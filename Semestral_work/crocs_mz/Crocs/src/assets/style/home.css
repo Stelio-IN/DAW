@@ -341,7 +341,7 @@ html, body {
     margin-right: 10px;
     width: 97%;
   }
-  .Container-extended div button {
+  .Container-extended div :is(button, .publicity-cta) {
     border-radius: 40px;
     width: 200px;
     margin: 20px;
@@ -350,6 +350,12 @@ html, body {
     padding: 13px;
     font-size: 14.5pt;
     background-color: black;
+  }
+
+  .Container-extended .publicity-cta {
+    display: inline-block;
+    text-align: center;
+    text-decoration: none;
   }
   
   

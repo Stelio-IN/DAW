@@ -225,6 +225,155 @@ small {
         height: 100%;
     }
 }
+    :is(.home-jibbitz-carousel, .home-product-carousel).main {
+        height: auto;
+        margin-bottom: 40px;
+    }
+
+    :is(.home-jibbitz-carousel, .home-product-carousel) header {
+        height: auto;
+        min-height: 90px;
+        flex-direction: row;
+        align-items: center;
+        gap: 16px;
+    }
+
+    :is(.home-jibbitz-carousel, .home-product-carousel) .jibbitz-carousel-controls {
+        display: flex;
+        gap: 8px;
+        flex-shrink: 0;
+    }
+
+    :is(.home-jibbitz-carousel, .home-product-carousel) .jibbitz-carousel-controls button {
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        border: 1px solid #ddd;
+        border-radius: 10px;
+        background: #fff;
+        color: #222;
+        cursor: pointer;
+    }
+
+    :is(.home-jibbitz-carousel, .home-product-carousel) section {
+        height: auto;
+        align-items: stretch;
+        gap: 20px;
+        padding: 12px 0 20px;
+        scroll-snap-type: x proximity;
+    }
+
+    .home-jibbitz-carousel section .jibbitz-card,
+    .home-product-carousel section .product {
+        flex: 0 0 280px;
+        width: 280px;
+        min-width: 0;
+        height: auto;
+        margin: 0;
+        padding: 16px;
+        border: 1px solid #eee;
+        scroll-snap-align: start;
+    }
+
+    :is(.home-jibbitz-carousel, .home-product-carousel) picture {
+        width: 100%;
+        height: 240px;
+        flex-shrink: 0;
+        margin: 0 0 16px;
+        padding: 12px;
+    }
+
+    :is(.home-jibbitz-carousel, .home-product-carousel) picture img {
+        object-fit: contain;
+    }
+
+    :is(.home-jibbitz-carousel, .home-product-carousel) .detail {
+        width: 100%;
+        height: auto;
+        margin: 0;
+        padding: 0;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+        overflow-wrap: anywhere;
+    }
+
+    :is(.home-jibbitz-carousel, .home-product-carousel) .detail small {
+        font-size: 16px;
+        line-height: 1.4;
+    }
+
+    :is(.home-jibbitz-carousel, .home-product-carousel) .detail samp {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        font-size: 16px;
+    }
+
+    :is(.home-jibbitz-carousel, .home-product-carousel) .button {
+        width: 100%;
+        height: auto;
+        margin: auto 0 0;
+        padding: 16px 0 0;
+    }
+
+    :is(.home-jibbitz-carousel, .home-product-carousel) .btn_favoritoo {
+        position: static;
+        width: 40px;
+        margin: 0;
+    }
+
+    @media (max-width: 768px) {
+        :is(.home-jibbitz-carousel, .home-product-carousel).main {
+            width: 92%;
+        }
+
+        :is(.home-jibbitz-carousel, .home-product-carousel) header {
+            padding: 12px 0;
+            flex-wrap: wrap;
+        }
+
+        .home-jibbitz-carousel section .jibbitz-card,
+        .home-product-carousel section .product {
+            flex-basis: min(280px, 85vw);
+            width: min(280px, 85vw);
+        }
+    }
+
+.home-product-carousel .button {
+        flex-wrap: wrap;
+        gap: 12px;
+}
+
+.home-product-carousel .colors {
+        display: flex;
+        flex-wrap: wrap;
+        width: 100%;
+        gap: 8px;
+}
+
+.home-product-carousel .color-box {
+        flex: 0 0 14px;
+        width: 14px;
+        height: 14px;
+        margin: 0;
+}
+
+.home-product-carousel .product-button {
+        width: auto;
+        min-height: 40px;
+        margin: 0;
+        padding: 8px 0;
+        text-align: left;
+}
+
+.home-product-carousel .btn_favoritoo {
+        min-height: 40px;
+        margin-left: auto;
+        flex-shrink: 0;
+}
 @media (max-width: 768px) {
     .text h1 {
         font-size: 35px;

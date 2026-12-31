@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import React, { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import "../../assets/style/home.css";
 import "../../assets/style/slide.css";
 import "../../assets/style/catalogo.css";
@@ -22,9 +22,22 @@ import template5 from "../../assets/img/template7.webp";
 import { useFavorites } from "../../context/FavoritesContext"; // Importa o contexto
 const Home = () => {
   const [products, setProducts] = useState([]);
-  const navigate = useNavigate();
   const { favorites, toggleFavorite } = useFavorites();
   const [jibbitz, setJibbitz] = useState([]);
+  const jibbitzCarousel = useRef(null);
+  const productsCarousel = useRef(null);
+  const featuredProductsCarousel = useRef(null);
+
+  const scrollCarousel = (ref, direction) => {
+    const carousel = ref.current;
+    if (!carousel) return;
+    const card = carousel.querySelector(".product");
+    if (!card) return;
+    carousel.scrollBy({
+      left: direction * (card.getBoundingClientRect().width + 20),
+      behavior: "smooth",
+    });
+  };
 
   // fetching jibbitz
   useEffect(() => {
@@ -100,26 +113,28 @@ const Home = () => {
           <div className="Container-promo">
             <img src={template} alt="" />
           </div>
-          <div className="main">
+          <div className="main home-product-carousel">
             <header>
               <h1></h1>
               <p>
                 {" "}
                 <b style={{ fontSize: "2rem" }}>CROCS™ | </b> NOVOS MODELOS
               </p>
-              <span>
-                <FiArrowLeft size={40} id="seta_esquerda" />
-              </span>
-              <span>
-                <FiArrowRight size={40} id="seta_direita" />
-              </span>
+              <div className="jibbitz-carousel-controls">
+                <button type="button" aria-label="Produtos anteriores" onClick={() => scrollCarousel(productsCarousel, -1)}>
+                  <FiArrowLeft size={24} />
+                </button>
+                <button type="button" aria-label="Próximos produtos" onClick={() => scrollCarousel(productsCarousel, 1)}>
+                  <FiArrowRight size={24} />
+                </button>
+              </div>
             </header>
 
             {/**Carrosel produtos */}
-            <section>
+            <section ref={productsCarousel} aria-label="Carrossel de produtos">
               {products.length > 0 ? (
                 products.map((product, index) => (
-                  <div className="product" key={index}>
+                  <div className="product product-card" key={index}>
                     <picture>
                       <img
                         src={product.primary_image_url}
@@ -164,15 +179,13 @@ const Home = () => {
                             />
                           ))}
                       </div>
-                      <button
-                        className="product-button"
-                        onClick={() => {
-                          console.log(`Product ID: ${product.product_id}`);
-                          navigate(`/produto/detalhes/${product.product_id}`);
-                        }}
+                      <Link
+                        className="product-button product-card-link"
+                        to={`/produto/detalhes/${product.product_id}`}
+                        aria-label={`Ver detalhes de ${product.product_name}`}
                       >
                         ver mais
-                      </button>
+                      </Link>
                       <button
                         className="btn_favoritoo"
                         onClick={() => {
@@ -225,29 +238,31 @@ const Home = () => {
               </div>
             </div>
           </section>
-          <div className="main">
+          <div className="main home-jibbitz-carousel">
             <header>
               <p>
                 <b style={{ fontSize: "2rem" }}>CROCS™ | </b> JIBBITZ™
               </p>
-              <span>
-                <FiArrowLeft size={40} id="seta_esquerda_jibbitz" />
-              </span>
-              <span>
-                <FiArrowRight size={40} id="seta_direita_jibbitz" />
-              </span>
+              <div className="jibbitz-carousel-controls">
+                <button type="button" aria-label="Jibbitz anteriores" onClick={() => scrollCarousel(jibbitzCarousel, -1)}>
+                  <FiArrowLeft size={24} />
+                </button>
+                <button type="button" aria-label="Próximos Jibbitz" onClick={() => scrollCarousel(jibbitzCarousel, 1)}>
+                  <FiArrowRight size={24} />
+                </button>
+              </div>
             </header>
 
 
 {/* JIBBITZ CARROSEL* */}
 {/* JIBBITZ CARROSEL */}
-<section>
+<section ref={jibbitzCarousel} aria-label="Carrossel de Jibbitz">
   {jibbitz.length > 0 ? (
     jibbitz.map((jib) => {
       const isPromo = Number(jib.is_on_promotion) === 1;
 
       return (
-        <div className="product jibbitz-card" key={jib.jibbitz_id}>
+        <div className="product jibbitz-card product-card" key={jib.jibbitz_id}>
           <picture>
             <img
               src={jib.primary_image_url}
@@ -315,14 +330,13 @@ const Home = () => {
           </div>
 
           <div className="button">
-            <button
-              className="product-button"
-              onClick={() =>
-                navigate(`/jibbitz/detalhes/${jib.jibbitz_id}`)
-              }
+            <Link
+              className="product-button product-card-link"
+              to={`/jibbitz/detalhes/${jib.jibbitz_id}`}
+              aria-label={`Ver detalhes de ${jib.name}`}
             >
               ver mais
-            </button>
+            </Link>
 
             <button
               className="btn_favoritoo"
@@ -352,21 +366,21 @@ const Home = () => {
           <div className="Container-extended">
             <div>
               <img src={template5} alt="" />
-              <h2>Confor e Facil</h2>
+              <h2>Novas cores, o mesmo conforto</h2>
               <p>
-                Lorem ipsum dolor sit amet consectetur, adipisicing elit. Animi
-                tempora magni tempora magni{" "}
+                Dê um toque de cor ao seu dia com estilos leves e descontraídos.
+                Explore o catálogo e encontre o seu próximo par favorito.
               </p>
-              <button>Saber mais</button>
+              <Link to="/loja" className="publicity-cta">Saiba mais</Link>
             </div>
             <div>
               <img src={template5} alt="" />
-              <h2>Conheca as novidades</h2>
+              <h2>Um estilo só seu</h2>
               <p>
-                Lorem ipsum dolor sit amet consectetur, adipisicing elit. Animi
-                tempora magni{" "}
+                Dos passeios de fim de semana às combinações do dia a dia,
+                descubra novas ideias para usar Crocs e dar personalidade ao seu visual.
               </p>
-              <button>Saber mais</button>
+              <Link to="/loja" className="publicity-cta">Saiba mais</Link>
             </div>
           </div>
           {/* 
@@ -435,26 +449,28 @@ const Home = () => {
           <div className="Container-promo">
             <img src={template4} alt="" />
           </div>
-          <div className="main">
+          <div className="main home-product-carousel">
             <header>
               <h1></h1>
               <p>
                 {" "}
                 <b style={{ fontSize: "2rem" }}>CROCS™ | </b> NOVOS MODELOS
               </p>
-              <span>
-                <FiArrowLeft size={40} id="seta_esquerda" />
-              </span>
-              <span>
-                <FiArrowRight size={40} id="seta_direita" />
-              </span>
+              <div className="jibbitz-carousel-controls">
+                <button type="button" aria-label="Produtos anteriores" onClick={() => scrollCarousel(featuredProductsCarousel, -1)}>
+                  <FiArrowLeft size={24} />
+                </button>
+                <button type="button" aria-label="Próximos produtos" onClick={() => scrollCarousel(featuredProductsCarousel, 1)}>
+                  <FiArrowRight size={24} />
+                </button>
+              </div>
             </header>
-            <section>
+            <section ref={featuredProductsCarousel} aria-label="Carrossel de produtos em destaque">
               {products.length > 0 ? (
                 products
                   .filter((p) => Array.isArray(p.colors) && p.colors.length > 0)
                   .map((product, index) => (
-                    <div className="product" key={index}>
+                    <div className="product product-card" key={index}>
                       <picture>
                         <img
                           src={product.primary_image_url}
@@ -498,15 +514,13 @@ const Home = () => {
                               />
                             ))}
                         </div>
-                        <button
-                          className="product-button"
-                          onClick={() => {
-                            console.log(`Product ID: ${product.product_id}`);
-                            navigate(`/produto/detalhes/${product.product_id}`);
-                          }}
+                        <Link
+                          className="product-button product-card-link"
+                          to={`/produto/detalhes/${product.product_id}`}
+                          aria-label={`Ver detalhes de ${product.product_name}`}
                         >
                           ver mais
-                        </button>
+                        </Link>
                         <button
                           className="btn_favoritoo"
                           onClick={() => {

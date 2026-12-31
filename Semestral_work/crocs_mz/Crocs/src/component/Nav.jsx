@@ -22,14 +22,13 @@ const Navbar = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const toggleMenu = () => setMenuOpen(!menuOpen);
-
   // ===========================
   // Puxar usuário logado e atualizar carrinho
   // ===========================
 
   // Atualiza usuário logado e carrinho sempre que muda de rota
   useEffect(() => {
+    setMenuOpen(false);
     const user = getUser();
 
     if (user) {
@@ -82,6 +81,7 @@ const Navbar = () => {
 
   const handleLogout = () => {
     clearUser();
+    setMenuOpen(false);
     setUserName(null);
     setIsLoggedIn(false);
     navigate("/login");
@@ -94,27 +94,47 @@ const Navbar = () => {
             <span
               style={{
                 color: "rgb(0, 0, 0)",
-                fontSize: "28pt",
                 fontWeight: "bold",
                 letterSpacing: "0.01em",
                 lineHeight: "90%",
               }}
+              className="nav-brand"
             >
               Crocs<sup style={{ fontSize: "0.5rem" }}>TM</sup>
             </span>
           </Link>
         </div>
 
-        <input type="radio" name="slide" id="menu-btn" />
-        <input type="radio" name="slide" id="cancel-btn" />
+        <input
+          type="radio"
+          name="slide"
+          id="menu-btn"
+          checked={menuOpen}
+          onChange={() => setMenuOpen(true)}
+        />
+        <input
+          type="radio"
+          name="slide"
+          id="cancel-btn"
+          checked={!menuOpen}
+          onChange={() => setMenuOpen(false)}
+        />
         <ul className="nav-links">
           <label
             htmlFor="cancel-btn"
             className="btn cancel-btn"
-            onClick={toggleMenu}
           >
             &times;
           </label>
+
+          {isLoggedIn && (
+            <li className="nav-account-mobile">
+              <span className="nav-username">{userName}</span>
+              <button className="btn_logout" onClick={handleLogout}>
+                Logout
+              </button>
+            </li>
+          )}
 
           {/*Home*/}
           <li id="li">
@@ -359,9 +379,11 @@ const Navbar = () => {
 
           {/*Login*/}
           <li id="li_login">
-            <Link to="/login">
-              <button id="botao_login">Login</button>
-            </Link>
+            {!isLoggedIn && (
+              <Link to="/login">
+                <button id="botao_login">Login</button>
+              </Link>
+            )}
             <input
               type="search"
               id="botao_pesquisa"
@@ -374,38 +396,13 @@ const Navbar = () => {
         {/* Botões do usuário, favoritos e carrinho */}
         {/* =========================== */}
         <div className="Componentes">
-          {/* Botão do usuário logado */}
-          <button
-            style={{
-              display: isLoggedIn ? "inline-block" : "none",
-              backgroundColor: "#f0c040",
-              border: "none",
-              padding: "8px 16px",
-              borderRadius: "12px",
-              marginRight: "10px",
-              cursor: "pointer",
-              fontWeight: "bold",
-            }}
-          >
-            {userName}
-          </button>
-
           {isLoggedIn && (
-            <button
-              className="btn_logout"
-              onClick={handleLogout}
-              style={{
-                marginRight: "10px",
-                padding: "8px 16px",
-                borderRadius: "12px",
-                border: "none",
-                backgroundColor: "#f44336",
-                color: "#fff",
-                cursor: "pointer",
-              }}
-            >
-              Logout
-            </button>
+            <div className="nav-account-desktop">
+              <span className="nav-username" title={userName}>{userName}</span>
+              <button className="btn_logout" onClick={handleLogout}>
+                Logout
+              </button>
+            </div>
           )}
 
           {!isLoggedIn && (
@@ -414,31 +411,24 @@ const Navbar = () => {
             </Link>
           )}
 
-          <Link to="/favoritos">
+          <Link to="/favoritos" className="nav-icon-link" aria-label="Meus favoritos">
             <FaHeart size={23} className="btn_favorite" />
+            {favorites.length > 0 && <span className="nav-count">{favorites.length}</span>}
           </Link>
-          {favorites.length > 0 && <span>{favorites.length}</span>}
 
           <Link
             to="/carrinho"
-            style={{
-              display: "flex",
-              alignItems: "center",
-              textDecoration: "none",
-              padding: "4px 14px",
-              borderRadius: "80px",
-              transition: "box-shadow 0.3s",
-            }}
+            className="nav-icon-link"
+            aria-label="Meu carrinho"
           >
             <FaShoppingCart
               size={23}
               className="btn_carrinho"
-              style={{ marginTop: "-15px" }}
             />
-            {cartItemCount > 0 && <span>{cartItemCount}</span>}
+            {cartItemCount > 0 && <span className="nav-count">{cartItemCount}</span>}
           </Link>
 
-          <Link to="/minhasCompras">
+          <Link to="/minhasCompras" className="nav-icon-link" aria-label="Minhas compras">
             <FaShoppingBag className="btn_sexto" size={23} />
           </Link>
 
@@ -449,7 +439,7 @@ const Navbar = () => {
           />
         </div>
 
-        <label htmlFor="menu-btn" className="btn menu-btn" onClick={toggleMenu}>
+        <label htmlFor="menu-btn" className="btn menu-btn">
           &#9776;
           <i className="bx bx-menu"></i>
         </label>

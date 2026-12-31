@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import "../../assets/style/loja.css";
 import { FiFilter, FiHeart, FiX } from "react-icons/fi";
 import { FaHeart } from "react-icons/fa";
@@ -7,7 +7,6 @@ import { useFavorites } from "../../context/FavoritesContext";
 
 function LojaJibbitz() {
   const { favorites, toggleFavorite } = useFavorites();
-  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const jibbitzCategoryFromUrl = searchParams.get("jibbitzCategory");
 
@@ -179,7 +178,7 @@ function LojaJibbitz() {
           <section className="catalog-items1">
             {products.length > 0 ? (
               products.map((product) => (
-                <div className="catalog-product1" key={product.jibbitz_id}>
+                <div className="catalog-product1 product-card" key={product.jibbitz_id}>
                   <picture className="catalog-image1">
                     <img
                       src={product.primary_image_url}
@@ -220,14 +219,13 @@ function LojaJibbitz() {
                   </div>
 
                   <div className="catalog-button1">
-                    <button
-                      className="product-button1"
-                      onClick={() =>
-                        navigate(`/jibbitz/detalhes/${product.jibbitz_id}`)
-                      }
+                    <Link
+                      className="product-button1 product-card-link"
+                      to={`/jibbitz/detalhes/${product.jibbitz_id}`}
+                      aria-label={`Ver detalhes de ${product.name}`}
                     >
                       Ver mais
-                    </button>
+                    </Link>
                     <button
                       className="btn_favorito"
                       onClick={() => toggleFavorite(product)}

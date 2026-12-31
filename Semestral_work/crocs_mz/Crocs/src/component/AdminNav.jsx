@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import PropTypes from 'prop-types';
 import { NavLink } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -10,12 +11,17 @@ import {
   Menu,
   Users,
   BarChart3,
+  X,
 } from 'lucide-react';
 import '../assets/style/adminlayout.css';
 
-const AdminNav = () => {
+const AdminNav = ({ mobileOpen, onClose }) => {
   const [collapsed, setCollapsed] = useState(false);
   const [expanded, setExpanded] = useState({});
+
+  useEffect(() => {
+    if (mobileOpen) setCollapsed(false);
+  }, [mobileOpen]);
 
   const toggleExpand = (label) => {
     setExpanded((prev) => ({
@@ -66,18 +72,27 @@ const AdminNav = () => {
 
   return (
     <aside 
-      className={`admin-sidebar ${collapsed ? 'collapsed' : ''}`}
+      id="admin-sidebar"
+      className={`admin-sidebar ${collapsed ? 'collapsed' : ''} ${mobileOpen ? 'mobile-open' : ''}`}
     >
       <div className="sidebar-header">
         {!collapsed && <span>Crocs Admin</span>}
         <button 
-          className="toggle-btn" 
+          className="toggle-btn admin-desktop-toggle"
           onClick={() => setCollapsed(!collapsed)}
           title={collapsed ? "Expandir menu" : "Recolher menu"}
           aria-label={collapsed ? "Expandir menu" : "Recolher menu"}
           aria-expanded={!collapsed}
         >
           <Menu size={20} />
+        </button>
+        <button
+          type="button"
+          className="toggle-btn admin-mobile-close"
+          aria-label="Fechar painel administrativo"
+          onClick={onClose}
+        >
+          <X size={22} />
         </button>
       </div>
 
@@ -93,7 +108,10 @@ const AdminNav = () => {
                 <NavLink
                   to={`/admin/${path}`}
                   className="menu-link"
-                  onClick={() => collapsed && setCollapsed(false)}
+                  onClick={() => {
+                    if (collapsed) setCollapsed(false);
+                    onClose();
+                  }}
                 >
                   <Icon size={20} />
                   {!collapsed && <span>{label}</span>}
@@ -131,6 +149,7 @@ const AdminNav = () => {
                         key={child.path}
                         to={`/admin/${child.path}`}
                         className="submenu-link"
+                        onClick={onClose}
                         style={{ '--item-index': index + childIndex * 0.1 }}
                       >
                         {child.label}
@@ -154,6 +173,11 @@ const AdminNav = () => {
       )}
     </aside>
   );
+};
+
+AdminNav.propTypes = {
+  mobileOpen: PropTypes.bool.isRequired,
+  onClose: PropTypes.func.isRequired,
 };
 
 export default AdminNav;

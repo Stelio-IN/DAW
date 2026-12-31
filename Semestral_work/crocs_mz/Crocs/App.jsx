@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useLayoutEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import './src/index.css'; 
 import { FavoritesProvider } from "./src/context/FavoritesContext.jsx";
@@ -43,14 +43,29 @@ import AdminPromotion from './src/pages/admin/AdminPromotion.jsx';
 
 import PrivateRoute from './src/component/PrivateRoute.jsx';
 import AdminRoute from './src/component/AdminRoute.jsx';
+import './src/assets/style/storefront-responsive.css';
 function MainApp() {
   const location = useLocation();
 
   // Verifica se estamos em uma rota de Admin
   const isAdminRoute = location.pathname.startsWith('/admin');
 
+  useLayoutEffect(() => {
+    const previousRestoration = window.history.scrollRestoration;
+    window.history.scrollRestoration = 'manual';
+    return () => {
+      window.history.scrollRestoration = previousRestoration;
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!isAdminRoute && !location.hash) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    }
+  }, [location.key, location.hash, isAdminRoute]);
+
   return (
-    <div className={isAdminRoute ? "App admin-app" : "App"}>
+    <div className={isAdminRoute ? "App admin-app" : "App storefront"}>
       {/* Renderiza Nav e Footer apenas se não estiver em uma rota Admin */}
       {!isAdminRoute && <Nav />}
 

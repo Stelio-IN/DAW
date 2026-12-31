@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import "../../assets/style/loja.css";
 import { useFavorites } from "../../context/FavoritesContext";
 import {  FiHeart, FiFilter } from "react-icons/fi";
@@ -24,7 +24,6 @@ function Loja() {
   const [filtroOpen, setFiltroOpen] = useState(false);
   const [products, setProducts] = useState([]); // Novidade: produtos buscados
   const [error, setError] = useState(null);
-  const navigate = useNavigate();
   const { favorites, toggleFavorite } = useFavorites();
   const tamanhoRef = useRef();
 const [currency, setCurrency] = useState("MZN"); 
@@ -332,7 +331,7 @@ const [currency, setCurrency] = useState("MZN");
           <section className="catalog-items1">
                       {products.length > 0 ? (
                         products.map((product) => (
-                          <div className="catalog-product1" key={product.product_id}>
+                          <div className="catalog-product1 product-card" key={product.product_id}>
                             <picture className="catalog-image1">
                               <img
                                 src={product.primary_image_url}
@@ -365,14 +364,13 @@ const [currency, setCurrency] = useState("MZN");
                                 />
                               ))}
                           </div>
-                              <button
-                                className="product-button1"
-                                onClick={() =>
-                                  navigate(`/produto/detalhes/${product.product_id}`)
-                                }
+                              <Link
+                                className="product-button1 product-card-link"
+                                to={`/produto/detalhes/${product.product_id}`}
+                                aria-label={`Ver detalhes de ${product.product_name}`}
                               >
                                 Ver mais
-                              </button>
+                              </Link>
                               <button
                                 className="btn_favorito"
                                 onClick={() => {

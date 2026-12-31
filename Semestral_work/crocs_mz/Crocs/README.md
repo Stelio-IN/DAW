@@ -1,12 +1,44 @@
 # React + Vite
 
+O carrossel de Jibbitz da Home apresenta cartões de 280 px, imagens sem
+corte e navegação por setas ou rolagem horizontal, com adaptação ao telemóvel.
+Os dois carrosséis de produtos seguem o mesmo formato responsivo, com cores
+e ações organizadas sem sobreposição.
+
+## Responsividade da loja
+
+Os catálogos de produtos e Jibbitz usam uma grelha fluida, cartões com altura
+automática e ações sem deslocamentos fixos. Pesquisa e ordenação mantêm-se
+visíveis sem sobrepor os produtos. Até 840 px, os filtros abrem num painel
+lateral com rolagem própria.
+O menu de navegação móvel fecha automaticamente ao selecionar uma página,
+incluindo links de categorias que alteram apenas os filtros da mesma loja.
+Abrir um submenu não fecha o painel.
+Os cartões da Home e das lojas de produtos e Jibbitz abrem os detalhes ao
+clicar na imagem, texto ou espaço livre, com navegação por teclado também.
+O coração continua a alternar o favorito sem abrir os detalhes. As camadas
+dos cartões ficam abaixo da navegação, mesmo com o menu lateral aberto.
+As chamadas de novidades da Home usam texto ilustrativo e levam à Loja.
+Até 1100 px, o nome e o logout ficam dentro do menu lateral. Os
+atalhos de favoritos, carrinho e compras têm áreas de toque de 44 px e
+contadores posicionados sobre o respetivo ícone.
+Ao mudar de página, a área pública abre no topo, incluindo a navegação pelo
+histórico do navegador. A rolagem de carrosséis e filtros na mesma página
+não é reiniciada; links com âncora mantêm o comportamento existente.
+
+Os ajustes públicos estão em `src/assets/style/storefront-responsive.css`,
+limitados a `.storefront`: larguras da página e navegação, conteúdo da Home,
+newsletter do rodapé e detalhes do produto adaptam-se ao espaço disponível.
+A rolagem horizontal dos carrosséis e das miniaturas é preservada; o painel
+administrativo e a lógica do backend não são alterados.
+
 ## Visual do painel administrativo
 
 O painel utiliza uma paleta verde Crocs, cartões, tabelas e formulários
 consistentes. Os estilos partilhados estão em
 `src/assets/style/admin-theme.css`, limitados a `.admin-layout` para não
-alterar a loja. O menu permite recolher a barra lateral e destaca a página
-ativa.
+alterar a loja. A barra lateral branca pode ser recolhida e destaca a página
+ativa em verde.
 
 A secção Produtos partilha cabeçalhos e etapas visuais para selecionar artigos,
 associar cores, adicionar variações e organizar imagens. Na listagem, o artigo
@@ -44,6 +76,27 @@ seletor pesquisável de cores e uma tabela dinâmica dos tamanhos da cor
 selecionada. As alterações por guardar são mantidas ao alternar entre cores;
 a atualização continua a usar a API existente, somando a quantidade indicada
 ao estoque e permitindo definir ou remover o preço específico.
+
+## Exclusão de produtos
+
+A [migração de exclusão em cascata](../../../BackEndSemestral/migrations/20261231_product_delete_cascade.sql)
+deve ser executada manualmente na base pretendida, com backup e as escritas da
+aplicação suspensas. Não é aplicada automaticamente. Converte as tabelas
+envolvidas para InnoDB e substitui chaves estrangeiras duplicadas.
+Se existirem referências órfãs, a verificação inicial interrompe a migração:
+corrija esses registos antes de repetir, sem desativar as chaves estrangeiras.
+As alterações DDL fazem commit implícito; em caso de falha posterior, reveja o
+erro e o estado da base antes de repetir ou restaurar o backup.
+
+Excluir um produto diretamente em `products` remove as suas cores associadas, variações,
+estoque, imagens, tamanhos associados, associações promocionais, avaliações,
+favoritos e histórico de preços. Cores e tamanhos partilhados, campanhas e
+pedidos e pagamentos não são apagados. Itens vendidos, compras e vendas
+promocionais relacionados também são eliminados. Os totais dos pedidos não
+são recalculados e nenhum pagamento é reembolsado; os relatórios perdem esses
+artigos. Se já aplicou a versão anterior com RESTRICT, execute novamente o
+ficheiro completo atualizado para substituir essas regras por CASCADE.
+A exclusão dos registos de imagens não elimina ficheiros externos no Cloudinary.
 
 ## Segurança e acompanhamento administrativo
 
