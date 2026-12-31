@@ -40,6 +40,15 @@ consistentes. Os estilos partilhados estão em
 alterar a loja. A barra lateral branca pode ser recolhida e destaca a página
 ativa em verde.
 
+Até 900 px, o menu administrativo abre por um botão no topo, sem reduzir a
+largura das telas. Fecha ao escolher uma página, clicar fora ou premir Escape.
+O menu tem rolagem própria e mantém a opção de recolher no desktop.
+Cada mudança de rota administrativa reinicia a rolagem do conteúdo no topo.
+Formulários e painéis adaptam-se à largura disponível, enquanto tabelas largas
+mantêm a rolagem horizontal dentro dos seus próprios blocos.
+Os estilos de clientes e associações promocionais aplicam-se independentemente
+da preferência de movimento reduzido. A impressão de pedidos continua sem menu.
+
 A secção Produtos partilha cabeçalhos e etapas visuais para selecionar artigos,
 associar cores, adicionar variações e organizar imagens. Na listagem, o artigo
 selecionado fica destacado e pode ser escolhido também com o teclado.

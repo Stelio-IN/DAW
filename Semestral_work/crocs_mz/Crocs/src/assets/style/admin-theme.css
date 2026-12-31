@@ -3005,6 +3005,11 @@
   overflow-x: auto;
 }
 
+.admin-layout .recharts-wrapper {
+  /* Inactive tooltips retain their previous position after a chart resize. */
+  overflow: clip;
+}
+
 @media (max-width: 900px) {
   .admin-layout {
     flex-direction: column;
@@ -3058,6 +3063,11 @@
     display: none;
   }
 
+  .admin-layout .submenu-link {
+    min-height: 44px;
+    align-items: center;
+  }
+
   .admin-layout .admin-sidebar-backdrop {
     display: block;
     position: fixed;
@@ -3078,5 +3088,26 @@
     .product-stock-heading, .stock-section-heading, .orders-pagination) {
     flex-wrap: wrap;
     gap: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-layout .admin-sidebar {
+    transition: none;
+  }
+}
+
+@media print {
+  .admin-layout {
+    display: block;
+    height: auto;
+  }
+
+  .admin-layout .admin-content {
+    padding: 0;
+  }
+
+  .admin-layout :is(.admin-mobile-header, .admin-sidebar-backdrop) {
+    display: none;
   }
 }

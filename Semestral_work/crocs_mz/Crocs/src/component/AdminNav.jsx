@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useState } from 'react';
 import PropTypes from 'prop-types';
 import { NavLink } from 'react-router-dom';
 import {
@@ -16,12 +16,9 @@ import {
 import '../assets/style/adminlayout.css';
 
 const AdminNav = ({ mobileOpen, onClose }) => {
-  const [collapsed, setCollapsed] = useState(false);
+  const [desktopCollapsed, setCollapsed] = useState(false);
   const [expanded, setExpanded] = useState({});
-
-  useEffect(() => {
-    if (mobileOpen) setCollapsed(false);
-  }, [mobileOpen]);
+  const collapsed = desktopCollapsed && !mobileOpen;
 
   const toggleExpand = (label) => {
     setExpanded((prev) => ({
