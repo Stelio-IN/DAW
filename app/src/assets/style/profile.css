@@ -1,0 +1,106 @@
+.account-page { width: 100%; max-width: 1060px; margin: auto; color: #000; font: 15px/1.5 system-ui; overflow-wrap: anywhere; }
+.storefront .account-page { max-width: 1060px; padding: 102px 20px 60px; }
+.account-page * { min-width: 0; box-sizing: border-box; }
+.account-page > a,.account-page b,.account-page .account-change,.account-field > div,.account-page button {
+  display: flex; align-items: center; gap: 10px; color: #000;
+}
+.account-page > a { width: fit-content; font-weight: 600; }
+.account-page svg { flex: none; width: 20px; height: 20px; }
+.App .account-page h1 { font: 750 clamp(28px,4vw,38px)/1.2 system-ui; color: #000; margin: 16px 0 22px; letter-spacing: -.035em; }
+.account-layout { display: grid; grid-template-columns: minmax(200px,1fr) 2fr; align-items: start; gap: 24px; }
+.account-layout :is(aside,form) {
+  padding: clamp(20px,3vw,34px);
+  border: 1px solid #dfe8df;
+  border-radius: 24px;
+  background: white;
+  box-shadow: 0 10px 32px #1b36230a;
+}
+.account-layout aside {
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+  padding-top: 52px;
+  background: linear-gradient(#deefdb 0 98px,#fff 98px);
+}
+.account-layout aside::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 98px;
+  background: radial-gradient(circle,#65936135 3px,transparent 4px) 0 0 / 23px 23px;
+  mask-image: linear-gradient(115deg,black,transparent 48%,black);
+}
+.account-layout aside span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  border: 5px solid white;
+  font: 750 30px system-ui;
+  background: #c3f561;
+  box-shadow: 0 3px 12px #18392712;
+}
+.App .account-page h2 { color: #000; font: 700 20px system-ui; margin: 0; letter-spacing: -.025em; }
+.account-layout aside p { margin: 6px 0 18px; font-size: 14px; }
+.account-layout aside b { width: fit-content; margin: auto; font-size: 13px; border-radius: 20px; background: #edf6e9; padding: 6px 12px; gap: 6px; }
+.account-layout aside b svg { width: 16px; height: 16px; }
+.account-layout form { display: grid; gap: 18px; }
+.account-layout form h2 { display: flex; align-items: center; gap: 10px; }
+.account-layout form h2 svg { background: #e7f5dc; border-radius: 11px; padding: 8px; width: 36px; height: 36px; }
+.App .account-layout .account-security { margin-top: 6px; padding-top: 20px; border-top: 1px solid #e1e9df; }
+.App .account-layout label { color: #000; font: 600 14px system-ui; }
+.account-field > div { background: #fbfcfb; margin-top: 8px; border: 1px solid #bdcdc3; border-radius: 12px; padding: 0 10px 0 14px; }
+.account-field > div:focus-within { border-color: #357e51; box-shadow: 0 0 0 3px #357e511f; }
+.App .account-page .account-field input { flex: 1; height: 48px; width: 100%; padding: 0; margin: 0; color: #000; font: 16px system-ui; background: transparent; border: 0; outline: none; box-shadow: none; }
+.account-page .account-change { justify-content: space-between; cursor: pointer; }
+.App .account-page .account-change input {
+  appearance: none;
+  order: 1;
+  cursor: pointer;
+  width: 44px;
+  height: 26px;
+  margin: 0;
+  padding: 3px;
+  background: #d3dcd6;
+  border: none;
+  border-radius: 24px;
+}
+.App .account-page .account-change input::before {
+  content: "";
+  display: block;
+  width: 20px;
+  height: 20px;
+  background: white;
+  border-radius: 50%;
+  box-shadow: 0 1px 4px #0002;
+}
+.App .account-page .account-change input:checked { background: #487929; }
+.App .account-page .account-change input:checked::before { transform: translateX(18px); }
+.account-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+.App .account-page .account-reset { justify-content: center; border: none; color: #000; background: #edf2ed; padding: 14px; border-radius: 14px; font: 600 14px system-ui; }
+.App .account-page .account-reset:hover { background: #dfe9dd; }
+.account-page :is(button,a,input[type=checkbox]):focus-visible { outline: 3px solid #447c48; outline-offset: 3px; }
+.App .account-page .account-field button { display: grid; place-items: center; background: transparent; color: #000; border: none; min-width: 40px; height: 42px; padding: 0; }
+.App .account-page .account-save { color: #000; justify-content: center; border: none; background: #c3f561; border-radius: 14px; padding: 14px; font: 650 15px system-ui; }
+.App .account-page .account-save:hover { background: #ace94d; }
+.account-page [role=alert] { padding: 12px; background: #fff0ec; border-left: 3px solid #be3922; }
+.account-page { container-type: inline-size; }
+@container (max-width: 780px) {
+  .account-layout { grid-template-columns: minmax(0,1fr); gap: 16px; }
+  .account-layout aside { background: #eff7eb; padding: 18px; text-align: left; }
+  .account-layout aside::before { display: none; }
+  .account-layout aside span { float: left; margin: 0 14px 6px 0; width: 54px; height: 54px; font-size: 20px; border-width: 3px; }
+  .account-layout aside p { margin: 3px 0 12px; }
+  .account-layout aside b { margin: 0; clear: both; background: white; }
+}
+@container (max-width: 480px) {
+  .account-layout form { padding: 16px; gap: 14px; }
+  .account-actions { flex-direction: column-reverse; }
+  .account-actions button { width: 100%; }
+}
+@media(max-width:620px) {
+  .storefront .account-page { padding: 82px 12px 38px; }
+}

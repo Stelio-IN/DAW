@@ -1,0 +1,395 @@
+.storefront > div,
+.storefront > div > main {
+  min-width: 0;
+  width: 100%;
+}
+
+.storefront > div > main > * {
+  max-width: 100%;
+}
+
+.storefront > div > main {
+  isolation: isolate;
+}
+
+.storefront .container-detalhes-produto,
+.storefront .container-detalhes-produto .container_detalhes {
+  height: auto;
+}
+
+.storefront .container-detalhes-produto .container_detalhes {
+  overflow: visible;
+}
+
+.storefront .product-suggestions {
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+.storefront .product-suggestions .jibbitz-carousel-controls button {
+  width: 44px;
+  height: 44px;
+}
+
+.storefront .product-suggestions .jibbitz-carousel-controls button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.storefront .product-suggestions .product-button {
+  min-height: 44px;
+}
+
+.storefront .product-suggestions header h2 {
+  overflow-wrap: anywhere;
+}
+
+.storefront .product-card {
+  position: relative;
+  isolation: isolate;
+}
+
+.storefront .product-card .product-card-link {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.storefront .product-card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  cursor: pointer;
+}
+
+.storefront .product-card-link:focus-visible::after {
+  outline: 2px solid #359318;
+  outline-offset: -2px;
+}
+
+.storefront :is(.content, .content-loja1, .container-detalhes-produto,
+  .container_detalhes, .content-carrinho_, .container_, .content-pagamento,
+  .pagamento, .login-container) {
+  width: 100%;
+  min-width: 0;
+}
+
+.storefront .content-loja1 .shop_filter_container {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+  padding: 16px 24px;
+}
+
+.storefront .content-loja1 :is(.filter_container, .filtros, .catalog-container1) {
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  margin: 0;
+}
+
+.storefront .content-loja1 .filtros {
+  padding: 12px;
+}
+
+.storefront .content-loja1 .catalog-container1 {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 0;
+  overflow: visible;
+}
+
+.storefront .content-loja1 :is(.inputpesquisa, .sort-by, .sort-by select) {
+  position: static;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+.storefront .content-loja1 .sort-by {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.storefront .content-loja1 .sort-by select {
+  flex: 1 1 180px;
+}
+
+.storefront .content-loja1 .catalog-header {
+  width: 100%;
+  height: auto;
+  min-height: 48px;
+  padding: 8px 0;
+}
+
+.storefront .content-loja1 .catalog-items1 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  align-items: stretch;
+  width: 100%;
+  height: auto;
+  gap: 20px;
+  margin: 0;
+  overflow: visible;
+}
+
+.storefront .content-loja1 .catalog-product1 {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  height: auto;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid #eee;
+}
+
+.storefront .content-loja1 .catalog-image1 {
+  position: relative;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  margin: 0 0 12px;
+  padding: 0;
+}
+
+.storefront .content-loja1 .catalog-image1 img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.storefront .content-loja1 :is(.catalog-detail1, .catalog-button1) {
+  width: 100%;
+  height: auto;
+  padding: 0;
+  margin: 0;
+  gap: 12px;
+}
+
+.storefront .content-loja1 .catalog-detail1 {
+  flex-direction: column;
+  align-items: flex-start;
+  overflow-wrap: anywhere;
+}
+
+.storefront .content-loja1 .catalog-detail1 small {
+  font-size: 16px;
+}
+
+.storefront .content-loja1 .catalog-button1 {
+  flex-wrap: wrap;
+  margin-top: auto;
+  padding-top: 16px;
+}
+
+.storefront .content-loja1 .colors {
+  width: 100%;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+
+.storefront .content-loja1 .color-box {
+  flex: 0 0 14px;
+  width: 14px;
+  height: 14px;
+  margin: 0;
+}
+
+.storefront .content-loja1 :is(.product-button1, .btn_favorito) {
+  position: static;
+  width: auto;
+  min-height: 40px;
+  margin: 0;
+  padding: 8px 12px;
+}
+
+.storefront .content-loja1 .btn_favorito {
+  margin-left: auto;
+}
+
+.storefront .content-loja1 .product-card-link {
+  background-color: rgb(230, 230, 230);
+  color: rgb(55, 78, 47);
+  text-decoration: underline;
+  border-radius: 0;
+}
+
+.storefront .content-loja1 .cancel_filtragem {
+  display: none;
+}
+
+@media (max-width: 1600px) {
+  .storefront .content :is(.Container-extended, .categorias) {
+    height: auto;
+  }
+
+  .storefront .content .Container-extended {
+    flex-wrap: wrap;
+  }
+
+  .storefront .content .Container-extended > div {
+    flex: 1 1 300px;
+    width: auto;
+    min-width: 0;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .storefront .content .categore {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+
+  .storefront .content .categore .categor {
+    flex: 1 1 280px;
+    width: auto;
+    min-width: 0;
+    max-width: 100%;
+    padding: 12px;
+  }
+
+  .storefront .content .categore .categor :is(img, h2, button) {
+    max-width: 100%;
+  }
+
+  .storefront .content .home-container {
+    min-width: 0;
+    max-width: 90%;
+  }
+
+  .storefront .content .home-container h2 {
+    font-size: clamp(28px, 7vw, 60px);
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 840px) {
+  .storefront .content-loja1 .shop_filter_container {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px;
+  }
+
+  .storefront .content-loja1 .filter_container {
+    position: fixed;
+    top: 75px;
+    bottom: 0;
+    left: 0;
+    width: min(320px, 100%);
+    height: auto;
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform 0.3s ease, visibility 0.3s ease;
+    z-index: 1002;
+    overflow-y: auto;
+  }
+
+  .storefront .content-loja1 #filtragem:checked ~ .filter_container {
+    transform: translateX(0);
+    visibility: visible;
+  }
+
+  .storefront .content-loja1 :is(.filtragem, .cancel_filtragem) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 12px;
+    background: #f4f4f4;
+    color: #222;
+    cursor: pointer;
+  }
+
+  .storefront .content-loja1 .cancel_filtragem {
+    justify-content: flex-end;
+  }
+
+  .storefront .container-detalhes-produto,
+  .storefront .container-detalhes-produto .container_detalhes {
+    height: auto;
+  }
+
+  .storefront .container-detalhes-produto .container_detalhes {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    margin-top: 75px;
+    padding: 16px;
+    gap: 24px;
+    overflow: visible;
+  }
+
+  .storefront .container-detalhes-produto :is(.col-esquerda, .col-direita) {
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    margin: 0;
+  }
+
+  .storefront .container-detalhes-produto .col-esquerda {
+    flex-direction: column;
+  }
+
+  .storefront .container-detalhes-produto .imagem-principal {
+    width: 100%;
+    height: auto;
+    margin: 0;
+  }
+
+  .storefront .container-detalhes-produto .principal {
+    width: 100%;
+    height: 300px;
+    object-fit: contain;
+  }
+
+  .storefront .container-detalhes-produto :is(.opcoes, .alternativas) {
+    width: 100%;
+    height: auto;
+    margin: 12px 0;
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+    overflow-x: auto;
+  }
+
+  .storefront .container-detalhes-produto :is(.opcoes, .alternativas) img {
+    flex-shrink: 0;
+  }
+
+  .storefront .container-detalhes-produto .col-direita h1 {
+    width: 100%;
+    font-size: clamp(28px, 7vw, 48px);
+    overflow-wrap: anywhere;
+  }
+
+  .storefront .container-detalhes-produto :is(.cart, .favor) {
+    max-width: 100%;
+  }
+
+  .storefront .content .categorias .social :is(h1, button) {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .storefront .content .categorias .social h1 {
+    font-size: clamp(24px, 6vw, 40px);
+  }
+}
+
+
+.storefront .product-card :is(.btn_favorito, .btn_favoritoo) {
+  position: relative;
+  z-index: 1;
+}
