@@ -25,6 +25,12 @@ contadores posicionados sobre o respetivo ícone.
 Ao mudar de página, a área pública abre no topo, incluindo a navegação pelo
 histórico do navegador. A rolagem de carrosséis e filtros na mesma página
 não é reiniciada; links com âncora mantêm o comportamento existente.
+Os detalhes mostram sugestões em carrossel abaixo do artigo: produtos sugerem
+outros produtos e Jibbitz sugerem outros Jibbitz, excluindo o artigo atual.
+Usam os catálogos existentes, com setas, rolagem horizontal e cartões clicáveis.
+Quando não existem alternativas ou a consulta falha, é apresentada uma mensagem.
+O rodapé não é apresentado no carrinho nem no pagamento; mantém-se nas outras
+páginas públicas.
 
 Os ajustes públicos estão em `src/assets/style/storefront-responsive.css`,
 limitados a `.storefront`: larguras da página e navegação, conteúdo da Home,

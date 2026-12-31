@@ -12,6 +12,38 @@
   isolation: isolate;
 }
 
+.storefront .container-detalhes-produto,
+.storefront .container-detalhes-produto .container_detalhes {
+  height: auto;
+}
+
+.storefront .container-detalhes-produto .container_detalhes {
+  overflow: visible;
+}
+
+.storefront .product-suggestions {
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+.storefront .product-suggestions .jibbitz-carousel-controls button {
+  width: 44px;
+  height: 44px;
+}
+
+.storefront .product-suggestions .jibbitz-carousel-controls button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.storefront .product-suggestions .product-button {
+  min-height: 44px;
+}
+
+.storefront .product-suggestions header h2 {
+  overflow-wrap: anywhere;
+}
+
 .storefront .product-card {
   position: relative;
   isolation: isolate;

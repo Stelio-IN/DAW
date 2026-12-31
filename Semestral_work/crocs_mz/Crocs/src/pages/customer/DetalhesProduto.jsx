@@ -5,6 +5,7 @@ import "../../assets/style/detalhesProduto.css";
 import { useFavorites } from "../../context/FavoritesContext";
 import { isAuthenticated } from "../../services/userStorage.js";
 import Produto3D from "../../component/Produto3D";
+import ProductSuggestions from "../../component/ProductSuggestions";
 
 const ProdutoDetalhado = () => {
   const { productID } = useParams();
@@ -370,6 +371,7 @@ const ProdutoDetalhado = () => {
           </button>
         </div>
       </section>
+      <ProductSuggestions key={productID} type="product" currentID={productID} />
     </div>
   );
 };

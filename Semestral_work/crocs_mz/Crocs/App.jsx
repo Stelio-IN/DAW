@@ -49,6 +49,7 @@ function MainApp() {
 
   // Verifica se estamos em uma rota de Admin
   const isAdminRoute = location.pathname.startsWith('/admin');
+  const hideFooter = /^\/(?:carrinho|pagamento)\/?$/i.test(location.pathname);
 
   useLayoutEffect(() => {
     const previousRestoration = window.history.scrollRestoration;
@@ -131,7 +132,7 @@ function MainApp() {
         </main>
       </div>
 
-      {!isAdminRoute && <Footer />}
+      {!isAdminRoute && !hideFooter && <Footer />}
     </div>
   );
 }

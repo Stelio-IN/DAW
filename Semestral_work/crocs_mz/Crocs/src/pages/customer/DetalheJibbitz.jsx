@@ -4,6 +4,7 @@ import "../../assets/style/about.css";
 import "../../assets/style/detalhesProduto.css";
 import { useFavorites } from "../../context/FavoritesContext";
 import { isAuthenticated } from "../../services/userStorage.js";
+import ProductSuggestions from "../../component/ProductSuggestions";
 
 const JibbitzDetalhado = () => {
   const { jibbitzID } = useParams();
@@ -249,6 +250,7 @@ const JibbitzDetalhado = () => {
           </button>
         </div>
       </section>
+      <ProductSuggestions key={jibbitzID} type="jibbitz" currentID={jibbitzID} />
     </div>
   );
 };
