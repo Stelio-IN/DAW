@@ -1,0 +1,227 @@
+/* =========================
+   LAYOUT BASE
+========================= */
+.admin-layout {
+  display: flex;
+  height: 100vh;
+  width: 100%;
+  overflow: hidden;
+}
+
+/* =========================
+   SIDEBAR
+========================= */
+.admin-sidebar {
+  width: 250px;
+  height: 100vh;
+  background-color: #f34ecf;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  transition: width 0.3s ease;
+  overflow-y: auto; 
+  margin-top: 0;
+}
+
+.admin-sidebar.collapsed {
+  width: 60px;
+  max-width: 60px;
+}
+
+.navbar{
+  width: 300px;
+  background-color: #7d896a;
+  height: 100vh;
+  overflow-y: auto;
+}
+
+.logo-admin{
+ height: 150px;
+ width: 160px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  background-color: rgba(255, 255, 255, 0);
+  border-radius: 100px;
+  right: 20px;
+  position: relative;
+  margin-top: 30px;
+}
+
+#imagem{
+  width: 200px;
+  height: 200px;
+  right: 20px;
+  bottom: 5px;
+  position: relative;
+}
+/** #74B708  crocs cor*/
+
+
+/* =========================
+   HEADER SIDEBAR
+========================= */
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 12px;
+  font-weight: bold;
+  flex-shrink: 0;
+  width: 100%;
+  box-sizing: border-box;
+  background-color: #e8e9e9; /* cor do header */
+  display: none;
+}
+
+
+
+.toggle-btn {
+  background: none;
+  border: none;
+  color: white;
+  cursor: pointer;
+}
+
+/* =========================
+   SCROLL CONTAINER
+========================= */
+.sidebar-scroll-container {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden; /* impede clique ou scroll horizontal fora */
+  padding: 8px;
+  width: 100%;
+  height: 200px;
+  box-sizing: border-box;
+  scrollbar-width: thin;
+  margin-top: 120px;
+  background-color: rgb(255, 255, 10);
+  display: none;
+}
+
+.sidebar-scroll-container::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sidebar-scroll-container::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.3);
+  border-radius: 3px;
+}
+
+/* =========================
+   MENU LINKS
+========================= */
+.menu-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px;
+  width: 77%;
+  margin-right: 10px;
+  max-width: 100%;
+  z-index: 0;
+  color: #fff;
+  text-decoration: none;
+  cursor: pointer;
+  border-radius: 8px;
+  background-color: rgb(247, 245, 245);
+  transition: background-color 0.2s ease;
+  position: relative;
+}
+
+.menu-link:hover {
+  background-color: #275e56;
+}
+
+/* =========================
+   SUBMENU
+========================= */
+.submenu-wrapper {
+  overflow: hidden;
+  transition: max-height 0.35s ease, opacity 0.25s ease;
+  width: 90%;
+}
+
+.submenu-wrapper.closed {
+  max-height: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.submenu-wrapper.open {
+  max-height: 600px;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.submenu {
+  margin-left: 12px;
+  padding-left: 12px;
+  border-left: 2px solid rgba(255, 255, 255, 0.25);
+  display: flex;
+  flex-direction: column;
+  margin-top: 6px;
+}
+
+.submenu-link {
+  padding: 8px 10px;
+  font-size: 15px;
+  font-weight: 500;
+  color: #142c1e;
+  text-decoration: none;
+  border-radius: 6px;
+  width: 90%;
+  max-width: 90%;
+  box-sizing: border-box;
+  transition: background-color 0.2s ease;
+  position: relative;
+  background-color: rgba(255, 255, 255, 0.89);
+  border-radius: 10px;
+  margin: 3px;
+}
+
+.submenu-link:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+/* =========================
+   SUBMENU ICON
+========================= */
+.submenu-icon {
+  margin-left: auto;
+  transition: transform 0.2s ease;
+}
+
+.submenu-icon.rotate {
+  transform: rotate(180deg);
+}
+
+/* =========================
+   CONTENT
+========================= */
+.admin-content {
+  flex: 1;
+  background-color: #ffffff;
+  padding: 15px;
+  color: #ae7d7d;
+  overflow-y: auto;
+  position: relative;
+  z-index: 1;
+  border-radius: 40px 0px 0px 40px;
+  height: 100vh;
+  box-shadow: 3px 3px 3px black;
+}
+
+/* =========================
+   FOOTER
+========================= */
+.sidebar-footer {
+  padding: 12px;
+  text-align: center;
+  font-size: 12px;
+  opacity: 0.8;
+  flex-shrink: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
