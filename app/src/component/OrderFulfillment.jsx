@@ -1,3 +1,4 @@
+import { confirmAction } from '../services/alerts';
 import { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import { adminFetch } from '../services/adminFetch';
@@ -24,7 +25,7 @@ export default function OrderFulfillment({ orderId }) {
   }, [url, reload]);
 
   const update = async (status) => {
-    if (status === 'CANCELLED' && !window.confirm('Cancelar a entrega? Isto não altera pagamento nem devolve estoque automaticamente.')) return;
+    if (status === 'CANCELLED' && !await confirmAction('Cancelar a entrega? Isto não altera pagamento nem devolve estoque automaticamente.')) return;
     setSaving(true);
     setError('');
     try {

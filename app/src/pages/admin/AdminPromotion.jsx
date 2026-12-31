@@ -1,3 +1,4 @@
+import { confirmAction } from '../../services/alerts';
 import { useEffect, useState } from 'react';
 import { adminFetch as fetch } from '../../services/adminFetch';
 import '../../assets/style/AdminPromotions.css';
@@ -97,7 +98,7 @@ const AdminPromotions = () => {
   };
 
   const deletePromotion = async (id) => {
-    if (!window.confirm('Eliminar promoção?')) return;
+    if (!await confirmAction('Eliminar promoção?')) return;
     try {
       const response = await fetch(`${API}/product-promotions/${id}`, { method: 'DELETE' });
       if (!response.ok) throw new Error('Não foi possível eliminar a promoção.');

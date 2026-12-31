@@ -6,6 +6,7 @@ const Jibbitzs = async (req, res) => {
     const query = `
       SELECT
         j.jibbitz_id,
+        j.category_id,
         j.name,
         j.price AS base_price,
         j.description,

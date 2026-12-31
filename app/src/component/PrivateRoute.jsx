@@ -1,5 +1,5 @@
 import React from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 import { getUser } from "../services/userStorage.js";
 
 /**
@@ -8,10 +8,11 @@ import { getUser } from "../services/userStorage.js";
  */
 const PrivateRoute = ({ children }) => {
   const user = getUser();
+  const location = useLocation();
 
-  if (!user) {
+  if (!user?.token) {
     // Se não estiver logado, redireciona para login
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/login" state={{ from: location.pathname }} replace />;
   }
 
   return children;

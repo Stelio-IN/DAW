@@ -1,3 +1,4 @@
+import { notify } from '../../services/alerts';
 import React, { useEffect, useState } from 'react';
 import { getToken } from '../../services/userStorage';
 
@@ -44,7 +45,7 @@ const PayPalButton = ({ totalMZN, onPaymentSuccess, cartItems }) => {
           },
           onApprove: (data, actions) => {
             return actions.order.capture().then(async (details) => {
-              alert(`Pagamento concluído por ${details.payer.name.given_name}`);
+              notify(`Pagamento concluído por ${details.payer.name.given_name}`, "success");
           
               // Dados do pagamento
               const paymentData = {
@@ -72,7 +73,7 @@ const PayPalButton = ({ totalMZN, onPaymentSuccess, cartItems }) => {
                 console.log('Resposta do servidor:', result);
               } catch (error) {
                 console.error('Erro ao enviar os dados do pagamento:', error);
-                alert('O PayPal concluiu o pagamento, mas não foi possível registá-lo. Contacte o suporte com a referência do PayPal.');
+                notify('O PayPal concluiu o pagamento, mas não foi possível registá-lo. Contacte o suporte com a referência do PayPal.', "error");
                 return;
               }
           
@@ -83,7 +84,7 @@ const PayPalButton = ({ totalMZN, onPaymentSuccess, cartItems }) => {
           },
           onError: (err) => {
             console.error('Erro no PayPal:', err);
-            alert('Não foi possível iniciar o pagamento. Verifique a sua sessão e tente novamente.');
+            notify('Não foi possível iniciar o pagamento. Verifique a sua sessão e tente novamente.', "error");
           },
         }).render('#paypal-button-container');
       }

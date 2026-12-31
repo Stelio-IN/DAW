@@ -124,7 +124,7 @@ max-height: 200px;
   height: 20px; /* Define altura */
   border: 2px solid #666; /* Borda padrão */
   border-radius: 4px; /* Cantos arredondados */
-  background-color: #fff; /* Fundo padrão */
+  background-color: white; /* Fundo padrão */
   cursor: pointer;
   transition: background-color 0.3s, border-color 0.3s;
 
@@ -387,7 +387,7 @@ padding: 6px 14px;
 font-size: 15px;
 display: inline-block;
 background-color: rgb(255, 255, 255);
-color: white;
+color: #000;
 border-radius: 14px;
 }
 
@@ -445,8 +445,8 @@ color: #673232;
 /* Badge de desconto no canto da imagem */
 .promotion-badge {
   position: absolute;
-  background-color: #e53935;
-  color: white;
+  background-color: #ffdada;
+  color: #000;
   font-weight: bold;
   padding: 5px 10px;
   margin-right: 0px;
@@ -542,7 +542,7 @@ color: #673232;
  
   .filtragem {
     display: flex;
-    color: #fff;
+    color: #000;
     margin-left: 20px;
     cursor: pointer;
     width: 10px;

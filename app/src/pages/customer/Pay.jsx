@@ -1,3 +1,4 @@
+import { notify } from '../../services/alerts';
 import React, { useState, useEffect } from "react";
 import "../../assets/style/pagamento.css";
 //import "../../assets/style/loja.css";
@@ -29,13 +30,13 @@ const Pay = () => {
   const handleSubmitOrder = async () => {
   // Verifica se há método de pagamento
   if (!activeMethod) {
-    alert("Selecione um método de pagamento");
+    notify("Selecione um método de pagamento");
     return;
   }
 
   // Verifica dados obrigatórios de entrega
   if (!firstName || !lastName || !address1 || !city || !phone) {
-    alert("Preencha todos os dados de entrega obrigatórios");
+    notify("Preencha todos os dados de entrega obrigatórios");
     return;
   }
 
@@ -84,14 +85,14 @@ const invalidItems = cartPrepared.filter(item => {
 
 if (invalidItems.length > 0) {
   console.error("Itens inválidos no carrinho:", invalidItems);
-  alert("Há produtos inválidos no carrinho.");
+  notify("Há produtos inválidos no carrinho.", "error");
   return;
 }
 
 
   // Verifica se o carrinho não está vazio
   if (cartPrepared.length === 0) {
-    alert("O carrinho está vazio ou contém produtos inválidos.");
+    notify("O carrinho está vazio ou contém produtos inválidos.", "error");
     return;
   }
 
@@ -127,17 +128,17 @@ if (invalidItems.length > 0) {
     const data = await response.json();
 
     if (!response.ok) {
-      alert(data.error || "Erro ao criar pedido");
+      notify(data.error || "Erro ao criar pedido", "error");
       console.error("Erro do backend:", data);
       return;
     }
 
     console.log("VENDA REGISTADA:", data);
-    alert("Venda criada com sucesso!");
+    notify("Venda criada com sucesso!", "success");
     emptyCart();
   } catch (err) {
     console.error("Erro de ligação ao servidor:", err);
-    alert("Erro de ligação ao servidor");
+    notify("Erro de ligação ao servidor", "error");
   }
 };
 
@@ -182,7 +183,8 @@ if (invalidItems.length > 0) {
 
   const emptyCart = () => {
     setCart([]); // Esvazia o estado do carrinho
-    localStorage.removeItem("cart"); // Remove os dados do carrinho do localStorage
+    localStorage.removeItem("cart");
+    window.dispatchEvent(new Event("cart-change"));
   };
 
   const calculateTotal = () => {

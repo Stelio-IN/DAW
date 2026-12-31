@@ -8,5 +8,6 @@ router.post('/Entrar', userController.loginUser);
 router.post('/', userController.createUser);
 
 router.get('/profile', authenticateToken, userController.getUserProfile);
+router.put('/profile', authenticateToken, userController.updateProfile);
 
 export default router;

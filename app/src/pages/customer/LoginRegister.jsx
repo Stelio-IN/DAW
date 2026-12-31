@@ -1,3 +1,4 @@
+import { notify } from '../../services/alerts';
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import '../../assets/style/login.css';
@@ -94,7 +95,7 @@ const LoginRegister = () => {
         return;
       }
 
-      alert('Conta criada com sucesso!');
+      notify('Conta criada com sucesso!', "success");
       setShowRegister(false);
     } catch {
       setErrorMessage('Erro de conexão.');

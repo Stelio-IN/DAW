@@ -1,3 +1,4 @@
+import { notify } from '../../services/alerts';
 import React, { useEffect, useMemo, useState } from 'react';
 import { adminFetch as fetch } from '../../services/adminFetch';
 import AssociationProductPicker from '../../component/AssociationProductPicker';
@@ -75,7 +76,7 @@ const AdminCoresTamanhos = () => {
   /* ================== ENVIAR DADOS ================== */
   const handleSubmit = async () => {
     if (!produtoSelecionado || !coresSelecionada) {
-      alert('Selecione um produto e uma cor.');
+      notify('Selecione um produto e uma cor.');
       return;
     }
 
@@ -98,7 +99,7 @@ const AdminCoresTamanhos = () => {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Erro ao criar SKU');
 
-      alert('SKU criado com sucesso!');
+      notify('SKU criado com sucesso!', "success");
       setFormData({
         size_id: '',
         gender_id: '',
@@ -111,7 +112,7 @@ const AdminCoresTamanhos = () => {
       fetchProdutos(); // atualizar lista de produtos
     } catch (err) {
       console.error('Erro ao criar SKU:', err);
-      alert('Erro: ' + err.message);
+      notify('Erro: ' + err.message, "error");
     }
   };
 

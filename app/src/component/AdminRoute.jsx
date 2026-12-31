@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import PropTypes from "prop-types";
 import { Navigate } from "react-router-dom";
-import { getUser } from "../services/userStorage.js";
+import { clearUser, getUser } from "../services/userStorage.js";
 
 /**
  * AdminRoute protege rotas de admin
@@ -15,14 +15,22 @@ const AdminRoute = ({ children }) => {
       return;
     }
     const controller = new AbortController();
+    const rejectSession = () => {
+      if (controller.signal.aborted) return;
+      if (user.tipo_usuario === "admin" && getUser()?.token === user.token) {
+        clearUser();
+      }
+      setState("unauthorized");
+    };
     fetch("http://localhost:3005/api/users/profile", {
       headers: { Authorization: `Bearer ${user.token}` },
       signal: controller.signal,
     }).then(async (response) => {
-      if (response.status === 401 || response.status === 403) return setState("unauthorized");
+      if (response.status === 401 || response.status === 403) return rejectSession();
       if (!response.ok) throw new Error("Falha ao verificar a sessão.");
       const profile = await response.json();
-      setState(profile?.tipo_usuario === "admin" ? "authorized" : "unauthorized");
+      if (profile?.tipo_usuario !== "admin") return rejectSession();
+      setState("authorized");
     }).catch((error) => {
       if (!controller.signal.aborted) {
         console.error(error);

@@ -1,290 +1,69 @@
-import React, { useState, useEffect } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import "../../assets/style/carrinho.css";
-import { FiMinus, FiPlus } from "react-icons/fi";
+import { ArrowRight, Heart, Minus, Plus, ShoppingCart, Trash2 } from "lucide-react";
+import { useFavorites } from "../../context/FavoritesContext";
+import { money, productKey, productUrl } from "./customerDisplay";
+import { EmptyList, ProductImage } from "./CustomerUI";
 
-function Carrinho() {
-  const [cart, setCart] = useState([]);
-  const [showPaymentModal, setShowPaymentModal] = useState(false);
-
-  // Recupera o estado do carrinho do localStorage ao carregar a página
-  useEffect(() => {
-    const storedCart = JSON.parse(localStorage.getItem("cart")) || [];
-    const cartWithQuantities = storedCart.map((product) => ({
-      ...product,
-      quantity: product.quantity || 1, // Se não existir quantity, define 1
-    }));
-    setCart(cartWithQuantities);
-  }, []);
-
-  // Atualiza a quantidade de um produto específico (considerando cor)
-  const updateQuantity = (cartItemId, delta) => {
-    setCart((prevCart) => {
-      const updatedCart = prevCart.map((item) => {
-        if (item.cart_item_id === cartItemId) {
-          const newQuantity = item.quantity + delta;
-          return {
-            ...item,
-            quantity:
-              newQuantity >= 1 && newQuantity <= item.stock_quantity
-                ? newQuantity
-                : item.quantity,
-          };
-        }
-        return item;
-      });
-
-      localStorage.setItem("cart", JSON.stringify(updatedCart));
-      return updatedCart;
-    });
+export default function Carrinho() {
+  const [cart, setCart] = useState(() => (JSON.parse(localStorage.getItem("cart")) || [])
+    .map(item => ({ ...item, quantity: Number(item.quantity) || 1 })));
+  const { favorites, toggleFavorite } = useFavorites();
+  const save = items => {
+    setCart(items);
+    localStorage.setItem("cart", JSON.stringify(items));
+    window.dispatchEvent(new Event("cart-change"));
   };
-
-  const removeFromCart = (cartItemId) => {
-    setCart((prevCart) => {
-      const updatedCart = prevCart.filter(
-        (item) => item.cart_item_id !== cartItemId,
-      );
-      localStorage.setItem("cart", JSON.stringify(updatedCart));
-      return updatedCart;
-    });
+  const change = (item, delta) => {
+    const quantity = item.quantity + delta;
+    if (quantity < 1 || (delta > 0 && quantity > item.stock_quantity)) return;
+    save(cart.map(entry => entry === item ? { ...item, quantity } : entry));
   };
+  const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const subtotal = cart.reduce((sum, item) => sum + (item.base_price ?? item.price) * item.quantity, 0);
+  const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
-  // Total sem desconto (preço original)
-  const calculateSubtotal = () => {
-    return cart.reduce((total, product) => {
-      return total + product.base_price * product.quantity;
-    }, 0);
-  };
-
-  // Total a pagar (já com promoções)
-  const calculateTotal = () => {
-    return cart.reduce((total, product) => {
-      return total + product.price * product.quantity;
-    }, 0);
-  };
-
-  // Quanto o cliente poupou
-  const calculateDiscount = () => {
-    return cart.reduce((total, product) => {
-      if (product.promotion?.is_on_promotion) {
-        return total + (product.base_price - product.price) * product.quantity;
-      }
-      return total;
-    }, 0);
-  };
-
-  const handlePurchaseClick = () => {
-    setShowPaymentModal(true);
-  };
-
-  const handleCloseModal = () => {
-    setShowPaymentModal(false);
-  };
-
-  return (
-    <div className="content-carrinho_">
-      <div className="container_">
-        {cart.length > 0 ? (
-          <>
-            <div className="carrinho_">
-              <ul className="productList_">
-                {cart.map((product) => (
-                  <li key={product.cart_item_id} className="productItem_">
-                    <div className="product_">
-                      <div className="productDetails_">
-                        <div className="productDetails_1_">
-                          <img
-                            src={product.primary_image_url || product.image_url}
-                            alt={product.name}
-                          />
-                        </div>
-                        <div className="productDetails_2">
-                          <h3>{product.name}</h3>
-
-                          {/* Cor */}
-                          {/* ===== DETALHES ESPECÍFICOS POR TIPO ===== */}
-
-                          {product.type === "product" && (
-                            <>
-                              <p className="cart-info-line">
-                                <span>Cor:</span>
-                                <span
-                                  style={{
-                                    display: "flex",
-                                    alignItems: "center",
-                                    gap: "8px",
-                                  }}
-                                >
-                                  <span
-                                    style={{
-                                      width: "14px",
-                                      height: "14px",
-                                      borderRadius: "50%",
-                                      backgroundColor: product.hex_code,
-                                      border: "1px solid #ccc",
-                                    }}
-                                  />
-                                  {product.color}
-                                </span>
-                              </p>
-
-                              <p className="cart-info-line">
-                                <span>Tamanho:</span>
-                                <span>
-                                  {product.size} ({product.size_type})
-                                </span>
-                              </p>
-
-                              <p className="cart-info-line">
-                                <span>SKU:</span>
-                                <span>{product.sku}</span>
-                              </p>
-                            </>
-                          )}
-
-                          {product.type === "jibbitz" && (
-                            <p className="cart-info-line">
-                              <span>Tipo:</span>
-                              <span>Jibbitz</span>
-                            </p>
-                          )}
-
-                          {/* Preço */}
-                          <p>
-                            <span>Preço</span>
-                            <span>{product.price} Mzn</span>
-                          </p>
-
-                          {/* Quantidade */}
-                          <p>
-                            <span>Quantidade</span>
-                            <span>{product.quantity}</span>
-                          </p>
-
-                          {/* Stock 
-                          <p className="cart-stock">
-                            <span>Disponível:</span>
-                            <span>{product.stock_quantity}</span>
-                          </p>*/}
-                        </div>
-                      </div>
-
-                      <div className="buttons_">
-                        <button
-                          className="button_"
-                          onClick={() =>
-                            updateQuantity(product.cart_item_id, 1)
-                          }
-                          disabled={product.quantity >= product.stock_quantity}
-                        >
-                          <FiPlus size={15} style={{ margin: "auto" }} />
-                        </button>
-                        <button
-                          className="button_"
-                          onClick={() =>
-                            updateQuantity(product.cart_item_id, -1)
-                          }
-                          disabled={product.quantity <= 1}
-                        >
-                          <FiMinus size={15} style={{ margin: "auto" }} />
-                        </button>
-                        <p
-                          className="button_ removeButton_"
-                          onClick={() => removeFromCart(product.cart_item_id)}
-                        >
-                          Remover
-                        </p>
-                        <p className="button_ addWishList_">Favoritar</p>
-                      </div>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-
-              <div className="Order_summary_">
-                <div className="order_">
-                  <h2>RESUMO DO PEDIDO</h2>
-                  <div className="subtotal_">
-                    <p>SubTotal</p>
-                    <p>
-                      {calculateSubtotal().toLocaleString("pt-MZ", {
-                        style: "currency",
-                        currency: "MZN",
-                      })}
-                    </p>
-                  </div>
-
-                  <div className="shipping_">
-                    <p>Entrega (Delivery)</p>
-                    <p>Será calculado a seguir</p>
-                  </div>
-
-                  <div className="descounted_">
-                    <p>Você Poupou</p>
-                    <p style={{ color: "green" }}>
-                      -
-                      {calculateDiscount().toLocaleString("pt-MZ", {
-                        style: "currency",
-                        currency: "MZN",
-                      })}
-                    </p>
-                  </div>
-
-                  <div className="total_">
-                    <p>Total:</p>
-                    <p>
-                      {calculateTotal().toLocaleString("pt-MZ", {
-                        style: "currency",
-                        currency: "MZN",
-                      })}
-                    </p>
-                  </div>
-
-                  <Link to="/pagamento">
-                    <button
-                      className="purchaseButton_"
-                      onClick={handlePurchaseClick}
-                    >
-                      Finalizar Compra
-                    </button>
-                  </Link>
+  return <section className="cx-page">
+    <div className="cx-wrap">
+      <h1><ShoppingCart /> Carrinho <small>{count}</small></h1>
+      {!cart.length ? <EmptyList icon={ShoppingCart} title="O seu carrinho está vazio"
+        text="Escolha um par de Crocs ou descubra os novos Jibbitz." /> :
+        <div className="cx-cart">
+          <div className="cx-stack">
+            {cart.map(item => {
+              const saved = favorites.some(f => productKey(f) === productKey(item));
+              return <article className="cx-item" key={item.cart_item_id}>
+                <ProductImage src={item.image_url || item.primary_image_url} />
+                <div>
+                  <Link to={productUrl(item)}><h2>{item.name}</h2></Link>
+                  <p>{item.type === "jibbitz" ? "Jibbitz" : [item.color, item.size && "Tamanho " + item.size, item.size_type, item.sku].filter(Boolean).join(" · ")}</p>
+                  <p>{money(item.price)} / un.</p>
+                  <b>{money(item.price * item.quantity)}</b>
                 </div>
-              </div>
-            </div>
-
-            {/* Modal de Pagamento */}
-            {showPaymentModal && (
-              <div className="modal" onClick={handleCloseModal}>
-                <div
-                  className="modalContent"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <h2>Pagamento</h2>
-                  <p>Total a Pagar: {calculateTotal()}$</p>
-                  <label>
-                    Celular:
-                    <input type="text" placeholder="Seu celular" />
-                  </label>
-                  <label>
-                    Local de Entrega:
-                    <input type="text" placeholder="Endereço de entrega" />
-                  </label>
-                  <button
-                    onClick={() => alert("Compra finalizada com sucesso!")}
-                  >
-                    Finalizar Compra
+                <div className="cx-tools">
+                  <div className="cx-step">
+                    <button aria-label={"Diminuir quantidade de " + item.name} disabled={item.quantity <= 1} onClick={() => change(item,-1)}><Minus /></button>
+                    <output>{item.quantity}</output>
+                    <button aria-label={"Aumentar quantidade de " + item.name} disabled={item.quantity >= item.stock_quantity} onClick={() => change(item,1)}><Plus /></button>
+                  </div>
+                  <button aria-pressed={saved} aria-label={"Favorito " + item.name} onClick={() => toggleFavorite(item)}>
+                    <Heart fill={saved ? "currentColor" : "none"} />
                   </button>
-                  <button onClick={handleCloseModal}>Fechar</button>
+                  <button aria-label={"Remover " + item.name} onClick={() => save(cart.filter(entry => entry !== item))}><Trash2 /></button>
                 </div>
-              </div>
-            )}
-          </>
-        ) : (
-          <p>Carrinho vazio</p>
-        )}
-      </div>
+              </article>;
+            })}
+          </div>
+          <aside className="cx-summary">
+            <h2>Resumo do pedido</h2>
+            <div className="cx-row">Subtotal <b>{money(subtotal)}</b></div>
+            {subtotal > total && <div className="cx-row cx-saving">Desconto <b>− {money(subtotal-total)}</b></div>}
+            <div className="cx-row">Entrega <span>A calcular</span></div>
+            <div className="cx-row cx-total" aria-live="polite">Total <b>{money(total)}</b></div>
+            <Link className="cx-primary" to="/pagamento">Finalizar compra <ArrowRight /></Link>
+            <Link className="cx-text" to="/loja">Continuar a comprar</Link>
+          </aside>
+        </div>}
     </div>
-  );
+  </section>;
 }
-
-export default Carrinho;

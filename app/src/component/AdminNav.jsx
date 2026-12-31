@@ -1,180 +1,68 @@
-import { useState } from 'react';
-import PropTypes from 'prop-types';
-import { NavLink } from 'react-router-dom';
-import {
-  LayoutDashboard,
-  Layers,
-  Package,
-  Palette,
-  ChevronDown,
-  ChevronUp,
-  Menu,
-  Users,
-  BarChart3,
-  X,
-} from 'lucide-react';
-import '../assets/style/adminlayout.css';
+import { useState } from "react";
+import PropTypes from "prop-types";
+import { NavLink, useLocation } from "react-router-dom";
+import { Boxes, Images, LayoutDashboard, Package, PackagePlus, Palette,
+  ChevronDown, Layers, Ruler, ShoppingBag, Tags, Users, X } from "lucide-react";
 
-const AdminNav = ({ mobileOpen, onClose }) => {
-  const [desktopCollapsed, setCollapsed] = useState(false);
-  const [expanded, setExpanded] = useState({});
-  const collapsed = desktopCollapsed && !mobileOpen;
+const groups = [
+  ["Gestão", [
+    ["dashboard", "Visão geral", LayoutDashboard],
+    ["pedidos", "Pedidos", ShoppingBag, "pedido/"],
+    ["usuarios", "Clientes", Users, "usuario/"],
+    ["produto/estoque-visao-geral", "Stock", Boxes, "produto/estoque-produto"],
+    ["produto/promotion", "Promoções", Tags],
+  ]],
+  ["Catálogo", [
+    ["produtos", "Produtos", Package, "produto/detalhe"],
+    ["produto/adicionar", "Adicionar produto", PackagePlus],
+    ["produto/associar-produto-cor", "Associar cores", Palette],
+    ["produto/associar-produto-tamanho", "Associar tamanhos", Ruler],
+    ["produto/associar-produto-imagem", "Associar imagens", Images],
+  ]],
+];
 
-  const toggleExpand = (label) => {
-    setExpanded((prev) => ({
-      ...prev,
-      [label]: !prev[label],
-    }));
-  };
+export default function AdminNav({ mobileOpen, onClose, compact, expand }) {
+  const { pathname } = useLocation();
+  const collapsed = compact && !mobileOpen;
+  const matches = ([path,,,detail]) => pathname.toLowerCase() === "/admin/" + path ||
+    Boolean(detail && pathname.toLowerCase().startsWith("/admin/" + detail));
+  const currentGroup = groups.find(([,links]) => links.some(matches))?.[0] || "Gestão";
+  const [selection, setSelection] = useState(null);
+  const opened = selection?.path === pathname ? selection.group : currentGroup;
 
-  const items = [
-    { label: 'Dashboard', path: 'dashboard', icon: LayoutDashboard },
-    {
-      label: 'Pedidos',
-      icon: Layers,
-      children: [
-        { label: 'Todos os Pedidos', path: 'pedidos' },
-       // { label: 'Detalhe do Pedido', path: 'pedido/detalhe' },
-      ],
-    },
-    {
-      label: 'Produtos',
-      icon: Package,
-      children: [
-        { label: 'Todos Produtos', path: 'produtos' },
-        //{ label: 'Detalhe do Produto', path: 'produto/detalhe' },
-        { label: 'Adicionar Produto', path: 'produto/adicionar' },
-        { label: 'Associar produto a cor', path: 'produto/associar-produto-cor' },
-        { label: 'Associar produto a tamanho', path: 'produto/associar-produto-tamanho' },
-        { label: 'Associar produto a imagem', path: 'produto/associar-produto-imagem' },
-      ],
-    },
-    {
-      label: 'Clientes',
-      icon: Users,
-      children: [
-        { label: 'Todos os clientes', path: 'usuarios' },
-      ],
-    },
-    {
-      label: 'Gestão de Estoque',
-      icon: BarChart3,
-      children: [
-        { label: 'Visão Geral', path: 'produto/estoque-visao-geral' },
-      //  { label: 'Estoque do Produto', path: 'produto/estoque-produto' },
-        { label: 'Promoção', path: 'produto/promotion' },
-      ],
-    },
-  ];
-
-  return (
-    <aside 
-      id="admin-sidebar"
-      className={`admin-sidebar ${collapsed ? 'collapsed' : ''} ${mobileOpen ? 'mobile-open' : ''}`}
-    >
-      <div className="sidebar-header">
-        {!collapsed && <span>Crocs Admin</span>}
-        <button 
-          className="toggle-btn admin-desktop-toggle"
-          onClick={() => setCollapsed(!collapsed)}
-          title={collapsed ? "Expandir menu" : "Recolher menu"}
-          aria-label={collapsed ? "Expandir menu" : "Recolher menu"}
-          aria-expanded={!collapsed}
-        >
-          <Menu size={20} />
-        </button>
-        <button
-          type="button"
-          className="toggle-btn admin-mobile-close"
-          aria-label="Fechar painel administrativo"
-          onClick={onClose}
-        >
-          <X size={22} />
-        </button>
-      </div>
-
-  
-        <nav className='navbar' aria-label="Menu administrativo">
-
-          <div className='logo-admin'>
-            <img src="/img/crocs_log.png" alt="Crocs Mozambique" id="imagem"/>
+  return <aside id="admin-sidebar" className={["admin-sidebar", collapsed && "collapsed", mobileOpen && "mobile-open"].filter(Boolean).join(" ")}>
+    <div className="rail-top">
+      {!collapsed && <strong>crocs <small>Admin</small></strong>}
+      {collapsed && <strong aria-label="Crocs">c</strong>}
+      <button className="admin-mobile-close" aria-label="Fechar painel administrativo" onClick={onClose}><X /></button>
+    </div>
+    <nav className="rail-scroll" aria-label="Menu administrativo">
+      {groups.map(([title, links], index) => {
+        const GroupIcon = index === 0 ? Layers : Package;
+        const open = !collapsed && opened === title;
+        return <div key={title}>
+          <button type="button" className="rail-group" aria-expanded={open} aria-label={title}
+            aria-controls={"admin-links-" + index} title={collapsed ? title : undefined}
+            onClick={() => {
+              if (collapsed) expand();
+              setSelection({ path: pathname, group: open ? null : title });
+            }}>
+            <GroupIcon />{!collapsed && <>{title}<ChevronDown /></>}
+          </button>
+          <div id={"admin-links-" + index} className="rail-links" hidden={!open}>
+            {links.map(([path,label,Icon,detail]) => <NavLink key={path} to={"/admin/" + path}
+              className={matches([path,label,Icon,detail]) ? "selected" : ""}
+              onClick={onClose}>
+              <Icon /><span>{label}</span>
+            </NavLink>)}
           </div>
-          {items.map(({ label, path, icon: Icon, children }, index) => (
-            <div key={label} style={{ '--item-index': index }}>
-              {path ? (
-                <NavLink
-                  to={`/admin/${path}`}
-                  className="menu-link"
-                  onClick={() => {
-                    if (collapsed) setCollapsed(false);
-                    onClose();
-                  }}
-                >
-                  <Icon size={20} />
-                  {!collapsed && <span>{label}</span>}
-                </NavLink>
-              ) : (
-                <button
-                  type="button"
-                  className="menu-link"
-                  aria-label={label}
-                  aria-expanded={!collapsed && !!expanded[label]}
-                  onClick={() => {
-                    if (collapsed) setCollapsed(false);
-                    toggleExpand(label);
-                  }}
-                >
-                  <Icon size={20} />
-                  {!collapsed && (
-                    <>
-                      <span>{label}</span>
-                      {expanded[label] ? (
-                        <ChevronUp size={16} className="submenu-icon rotate" />
-                      ) : (
-                        <ChevronDown size={16} className="submenu-icon" />
-                      )}
-                    </>
-                  )}
-                </button>
-              )}
-
-              {!collapsed && children && (
-                <div className={`submenu-wrapper ${expanded[label] ? 'open' : 'closed'}`}>
-                  <div className="submenu">
-                    {children.map((child, childIndex) => (
-                      <NavLink
-                        key={child.path}
-                        to={`/admin/${child.path}`}
-                        className="submenu-link"
-                        onClick={onClose}
-                        style={{ '--item-index': index + childIndex * 0.1 }}
-                      >
-                        {child.label}
-                      </NavLink>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          ))}
-        </nav>
-      
-      
-      {/* Footer com versão */}
-      {!collapsed && (
-        <div className="sidebar-footer">
-          <div className="version-info">
-            v1.0.0
-          </div>
-        </div>
-      )}
-    </aside>
-  );
-};
+        </div>;
+      })}
+    </nav>
+  </aside>;
+}
 
 AdminNav.propTypes = {
-  mobileOpen: PropTypes.bool.isRequired,
-  onClose: PropTypes.func.isRequired,
+  mobileOpen: PropTypes.bool.isRequired, onClose: PropTypes.func.isRequired,
+  compact: PropTypes.bool.isRequired, expand: PropTypes.func.isRequired,
 };
-
-export default AdminNav;

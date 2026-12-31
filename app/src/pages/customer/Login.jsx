@@ -1,267 +1,110 @@
-import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import "../../assets/style/login.css";
+import { useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { ArrowLeft, ArrowRight, CircleAlert, CircleCheck, Eye, EyeOff, LockKeyhole, LogOut, Mail, UserRound } from "lucide-react";
+import PropTypes from "prop-types";
 import { saveUser, getUser, clearUser } from "../../services/userStorage";
-import logo from "../../assets/logo.png";
+import portrait from "../../assets/img/pose1.webp";
 
-const LoginRegister = () => {
-  const navigate = useNavigate();
-
-  // CONTROLE DE TELA
-  const [showRegister, setShowRegister] = useState(false);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [userName, setUserName] = useState(null);
-  const [errorMessage, setErrorMessage] = useState("");
-
-  // LOGIN STATES
-  const [loginEmail, setLoginEmail] = useState("");
-  const [loginPassword, setLoginPassword] = useState("");
-
-  // REGISTER STATES
-  const [registerName, setRegisterName] = useState("");
-  const [registerEmail, setRegisterEmail] = useState("");
-  const [registerPassword, setRegisterPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [termsAccepted, setTermsAccepted] = useState(false);
-
-  // VERIFICA LOGIN SALVO
-
-  useEffect(() => {
-    const user = getUser();
-    if (user?.token) {
-      setIsLoggedIn(true);
-      setUserName(user.username);
-    }
-  }, []);
-
-  // LOGIN
-  const handleLogin = async (e) => {
-    e.preventDefault();
-    setErrorMessage("");
-
-    if (!loginEmail || !loginPassword) {
-      setErrorMessage("Preencha todos os campos.");
-      return;
-    }
-
-    try {
-      const response = await fetch("http://localhost:3005/api/users/Entrar", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: loginEmail,
-          password: loginPassword,
-        }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        setErrorMessage(data.message || "Erro ao fazer login");
-        return;
-      }
-
-      saveUser({
-        token: data.token,
-        user_id: data.user.user_id,
-        username: data.user.username,
-        email: data.user.email,
-        tipo_usuario: data.user.tipo_usuario,
-      });
-
-      setUserName(data.user.username);
-      setIsLoggedIn(true);
-
-      navigate(data.user.tipo_usuario === "admin" ? "/admin" : "/");
-    } catch (error) {
-      setErrorMessage("Erro de conexão com o servidor.");
-    }
-  };
-
-  // LOGOUT
-  const handleLogout = () => {
-    clearUser();
-    setIsLoggedIn(false);
-    setUserName(null);
-    navigate("/login");
-  };
-
-  // REGISTRO
-  const handleRegister = async (e) => {
-    e.preventDefault();
-    setErrorMessage("");
-
-    if (
-      !registerName ||
-      !registerEmail ||
-      !registerPassword ||
-      !confirmPassword
-    ) {
-      setErrorMessage("Preencha todos os campos.");
-      return;
-    }
-
-    if (registerPassword !== confirmPassword) {
-      setErrorMessage("As senhas não coincidem.");
-      return;
-    }
-
-    if (!termsAccepted) {
-      setErrorMessage("Aceite os termos para continuar.");
-      return;
-    }
-
-    try {
-      const response = await fetch("http://localhost:3005/api/users", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          username: registerName,
-          email: registerEmail,
-          password: registerPassword,
-        }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        setErrorMessage(data.message || "Erro ao criar conta");
-        return;
-      }
-
-      alert("Conta criada com sucesso!");
-      setShowRegister(false);
-
-      // LIMPA FORM
-      setRegisterName("");
-      setRegisterEmail("");
-      setRegisterPassword("");
-      setConfirmPassword("");
-      setTermsAccepted(false);
-    } catch (error) {
-      setErrorMessage("Erro de conexão com o servidor.");
-    }
-  };
-
-  return (
-    <div className="login-container">
-      {isLoggedIn ? (
-        <div className="logged_in_area">
-          <p>Bem-vindo, {userName}!</p>
-          <button onClick={handleLogout}>Logout</button>
-        </div>
-      ) : (
-        <div className="login-card">
-          {/* LADO ESQUERDO */}
-          <div className="login-left">
-            <div className="login-box">
-              <img src={logo} alt="Logo" className="login-logo" />
-              {!showRegister ? (
-                <>
-                  <h2>Acesse a sua conta</h2>
-
-                  <input
-                    type="email"
-                    value={loginEmail}
-                    onChange={(e) => setLoginEmail(e.target.value)}
-                    placeholder="Digite o seu e-mail"
-                  />
-
-                  <input
-                    type="password"
-                    value={loginPassword}
-                    onChange={(e) => setLoginPassword(e.target.value)}
-                    placeholder="Digite a sua palavra-passe"
-                  />
-
-                  {errorMessage && <p className="error">{errorMessage}</p>}
-
-                  <button onClick={handleLogin} className="btn-login">
-                    Login 
-                  </button>
-
-                  <p
-                    className="register-link"
-                    onClick={() => {
-                      setErrorMessage("");
-                      setShowRegister(true);
-                    }}
-                  >
-                    Ainda não tem uma conta? Registre-se aqui
-                  </p>
-                </>
-              ) : (
-                <>
-                  <h2>Crie a sua nova conta</h2>
-
-                  <input
-                    type="text"
-                    value={registerName}
-                    onChange={(e) => setRegisterName(e.target.value)}
-                    placeholder="Digite o seu nome"
-                  />
-
-                  <input
-                    type="email"
-                    value={registerEmail}
-                    onChange={(e) => setRegisterEmail(e.target.value)}
-                    placeholder="Digite o seu email"
-                  />
-
-                  <input
-                    type="password"
-                    value={registerPassword}
-                    onChange={(e) => setRegisterPassword(e.target.value)}
-                    placeholder="Digite a sua palavra-passe"
-                  />
-
-                  <input
-                    type="password"
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder="Confirme a palavra-passe"
-                  />
-
-           <label className="terms">
-  <input
-    type="checkbox"
-    checked={termsAccepted}
-    onChange={(e) => setTermsAccepted(e.target.checked)}
-  />
-  Aceito os termos e política de privacidade
-</label>
-
-                  {errorMessage && <p className="error">{errorMessage}</p>}
-
-                  <button onClick={handleRegister} className="btn-login">
-                    Criar conta
-                  </button>
-
-                  <p
-                    className="register-link"
-                    onClick={() => {
-                      setErrorMessage("");
-                      setShowRegister(false);
-                    }}
-                  >
-                    Já tem uma conta? Faça o login
-                  </p>
-                </>
-              )}
-            </div>
-          </div>
-
-          {/* LADO DIREITO */}
-          <div className="login-right">
-            <img
-              src="../../../public/img/background1.png" // coloca tua imagem na pasta public
-              alt="Login Illustration" className="imagem-direita"
-            />
-          </div>
-        </div>
-      )}
+function Field({ icon: Icon, label, name, type = "text", ...props }) {
+  const [visible, setVisible] = useState(false);
+  return <div className="cx-field">
+    <div>
+      <Icon />
+      <input id={name} name={name} aria-label={label} required type={visible ? "text" : type} {...props} />
+      {type === "password" && <button type="button" aria-label={(visible ? "Ocultar " : "Mostrar ") + label.toLowerCase()}
+        onClick={() => setVisible(!visible)}>{visible ? <EyeOff /> : <Eye />}</button>}
     </div>
-  );
-};
+  </div>;
+}
+Field.propTypes = { icon: PropTypes.elementType, label: PropTypes.string, name: PropTypes.string, type: PropTypes.string };
 
-export default LoginRegister;
+export default function Login() {
+  const navigate = useNavigate();
+  const { state } = useLocation();
+  const user = getUser();
+  const [register, setRegister] = useState(false);
+  const [error, setError] = useState("");
+  const [created, setCreated] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function submit(event) {
+    event.preventDefault();
+    if (busy) return;
+    const fields = new FormData(event.currentTarget);
+    const email = fields.get("email").trim();
+    const password = fields.get("password");
+    const username = fields.get("username")?.trim();
+    setError("");
+    if (register && !username) return setError("Indique o seu nome.");
+    if (register && password !== fields.get("confirmation")) return setError("As palavras-passe não coincidem.");
+    setBusy(true);
+    try {
+      const response = await fetch("http://localhost:3005/api/users" + (register ? "" : "/Entrar"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(register ? { username, email, password } : { email, password }),
+      });
+      const data = await response.json();
+      if (!response.ok) return setError(data.message || "Não foi possível concluir o pedido.");
+      if (register) {
+        setCreated(email);
+        setRegister(false);
+        return;
+      }
+      const { user_id, username: displayName, email: address, tipo_usuario } = data.user;
+      saveUser({ token: data.token, user_id, username: displayName, email: address, tipo_usuario });
+      const from = state?.from;
+      const redirect = typeof from === "string" && /^\/(?:perfil|favoritos|carrinho|minhasCompras|pagamento|loja|jibbitz|(?:produto|jibbitz)\/detalhes\/\d+)(?:\?.*)?$/.test(from) ? from : "/";
+      navigate(tipo_usuario === "admin" ? "/admin" : redirect, { replace: true });
+    } catch {
+      setError("Não foi possível ligar ao servidor. Tente novamente.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return <section className="cx-page auth-screen">
+    <div className="cx-auth">
+      <div className="auth-visual">
+        <img src={portrait} alt="" />
+        <span>crocs<sup>™</sup></span>
+      </div>
+      {user?.token ? <div className="cx-stack">
+        <h1>Olá, {user.username || user.email}</h1>
+        <Link className="cx-primary" to="/perfil"><UserRound /> Meu perfil</Link>
+        <Link className="cx-primary" to="/minhasCompras">Minhas compras <ArrowRight /></Link>
+        <button className="cx-text" onClick={() => { clearUser(); navigate("/login", { replace: true }); }}>
+          <LogOut /> Terminar sessão
+        </button>
+      </div> :
+      <div className="auth-panel">
+        <Link className="auth-home" to="/"><ArrowLeft aria-hidden="true" /> Voltar ao início</Link>
+        <div className="auth-tabs" role="group" aria-label="Acesso à conta">
+          {["Iniciar sessão", "Criar conta"].map((label, index) =>
+            <button type="button" key={label} disabled={busy} aria-pressed={register === Boolean(index)}
+              onClick={() => {
+                if (register === Boolean(index)) return;
+                setRegister(Boolean(index));
+                setCreated("");
+                setError("");
+              }}>{label}</button>)}
+        </div>
+        <h1>{register ? "Crie a sua conta" : "Boas-vindas"}</h1>
+        <p>{register ? "Guarde os seus favoritos e acompanhe os pedidos." : "Entre com o seu e-mail e palavra-passe."}</p>
+        <form key={String(register)} onSubmit={submit}>
+          {created && !error && <p className="cx-saving" role="status"><CircleCheck /> Conta criada. Já pode entrar.</p>}
+          {register && <Field icon={UserRound} label="Nome" name="username" autoComplete="name" placeholder="O seu nome" />}
+          <Field icon={Mail} label="E-mail" name="email" type="email" autoComplete="username" placeholder="nome@exemplo.com" defaultValue={created} />
+          <Field icon={LockKeyhole} label="Palavra-passe" name="password" type="password"
+            autoComplete={register ? "new-password" : "current-password"} placeholder={register ? "Crie uma palavra-passe" : "A sua palavra-passe"} />
+          {register && <>
+            <Field icon={LockKeyhole} label="Confirmar palavra-passe" name="confirmation" type="password" autoComplete="new-password" placeholder="Repita a palavra-passe" />
+            <label className="cx-terms"><input type="checkbox" required /> Aceito os termos de uso e a política de privacidade.</label>
+          </>}
+          {error && <p role="alert"><CircleAlert />{error}</p>}
+          <button className="cx-primary" disabled={busy}>{busy ? "Aguarde…" : register ? "Criar conta" : "Entrar"} <ArrowRight /></button>
+        </form>
+      </div>}
+    </div>
+  </section>;
+}

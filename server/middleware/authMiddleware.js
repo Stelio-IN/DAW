@@ -1,5 +1,11 @@
 import jwt from 'jsonwebtoken';
 import db from '../models/index.js';
+import { createHmac } from 'node:crypto';
+
+// A alteração do e-mail ou da palavra-passe invalida as sessões anteriores.
+export const sessionRevision = user => createHmac('sha256', process.env.JWT_SECRET)
+  .update(JSON.stringify(['profile', user.user_id, user.email, user.password]))
+  .digest('base64url');
 
 export const authenticateToken = (req, res, next) => {
   const authHeader = req.headers.authorization;
@@ -8,39 +14,33 @@ export const authenticateToken = (req, res, next) => {
 
   if (!token) return res.sendStatus(401);
 
-  jwt.verify(token, process.env.JWT_SECRET, (err, user) => {
+  jwt.verify(token, process.env.JWT_SECRET, async (err, user) => {
     if (err || !Number.isSafeInteger(user?.user_id) || user.user_id < 1) return res.sendStatus(403);
-    req.user = user;
-    next();
+    try {
+      const account = await db.User.findByPk(user.user_id);
+      if (!account) return res.sendStatus(403);
+      const stale = user.revision ? user.revision !== sessionRevision(account)
+        : account.updatedAt && user.iat * 1000 <= account.updatedAt.getTime();
+      if (stale) return res.sendStatus(401);
+      req.user = user;
+      req.account = account;
+      next();
+    } catch {
+      return res.status(500).json({ message: 'Não foi possível verificar a sessão.' });
+    }
   });
 };
 
-export const requireUser = async (req, res, next) => {
-  try {
-    const user = await db.User.findByPk(req.user.user_id, {
-      attributes: ['user_id', 'tipo_usuario'],
-    });
-    if (!user) return res.status(403).json({ message: 'Utilizador não encontrado. Inicie sessão novamente.' });
-    return next();
-  } catch (error) {
-    console.error('Erro ao verificar utilizador:', error);
-    return res.status(500).json({ message: 'Não foi possível verificar a sessão.' });
-  }
+export const requireUser = (req, res, next) => {
+  if (!req.account) return res.sendStatus(403);
+  return next();
 };
 
-export const requireAdmin = async (req, res, next) => {
-  try {
-    const user = await db.User.findByPk(req.user.user_id, {
-      attributes: ['user_id', 'tipo_usuario'],
-    });
-    if (!user || user.tipo_usuario !== 'admin') {
-      return res.status(403).json({ message: 'Acesso reservado a administradores.' });
-    }
-    return next();
-  } catch (error) {
-    console.error('Erro ao verificar permissões:', error);
-    return res.status(500).json({ message: 'Não foi possível verificar as permissões.' });
+export const requireAdmin = (req, res, next) => {
+  if (req.account?.tipo_usuario !== 'admin') {
+    return res.status(403).json({ message: 'Acesso reservado a administradores.' });
   }
+  return next();
 };
 
 export const adminForWrites = (req, res, next) => {

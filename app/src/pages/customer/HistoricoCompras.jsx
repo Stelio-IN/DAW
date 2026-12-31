@@ -1,205 +1,79 @@
-import React, { useEffect, useState } from "react";
-import "../../assets/style/historico.css";
-import { getUser, clearUser } from "../../services/userStorage.js";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { ChevronDown, Package, RefreshCw, ShoppingBag } from "lucide-react";
+import { getToken, clearUser } from "../../services/userStorage.js";
+import { EmptyList, ProductImage } from "./CustomerUI";
+import { money } from "./customerDisplay";
 
-const HistoricoCompras = () => {
-  const [orders, setOrders] = useState([]);
-  const [error, setError] = useState(null);
-  const [loading, setLoading] = useState(true);
+const states = { PAID: "Pago", PENDING: "Pendente", CANCELLED: "Cancelado", REFUNDED: "Reembolsado", FAILED: "Falhou", SHIPPED: "Enviado", DELIVERED: "Entregue" };
+
+export default function HistoricoCompras() {
+  const [orders, setOrders] = useState(null);
+  const [error, setError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const navigate = useNavigate();
 
   useEffect(() => {
-    const fetchOrders = async () => {
+    const controller = new AbortController();
+    const token = getToken();
+    async function load() {
       try {
-        const user = getUser();
-
-        // Verificar autenticação
-        if (!user || !user.token) {
+        const response = await fetch("http://localhost:3005/api/orderitems/orders/my", {
+          headers: { Authorization: "Bearer " + token }, signal: controller.signal,
+        });
+        if (response.status === 401 && getToken() === token) {
           clearUser();
-          navigate("/login");
+          navigate("/login", { state: { from: "/minhasCompras" }, replace: true });
           return;
         }
-
-        const response = await fetch(
-          "http://localhost:3005/api/orderitems/orders/my",
-          {
-            headers: {
-              Authorization: `Bearer ${user.token}`,
-              "Content-Type": "application/json",
-            },
-          }
-        );
-
-        // ⚠️ IMPORTANTE: não tentar json se for 401
-        if (!response.ok) {
-          const text = await response.text();
-
-          if (response.status === 401) {
-            clearUser();
-            navigate("/login");
-            return;
-          }
-
-          throw new Error(text || "Erro ao buscar compras");
-        }
-
+        if (!response.ok) throw new Error();
         const data = await response.json();
+        if (!Array.isArray(data)) throw new Error();
         setOrders(data);
-        setLoading(false);
-      } catch (err) {
-        console.error("Erro ao buscar pedidos:", err);
-        setError(err.message);
-        setLoading(false);
+      } catch {
+        if (!controller.signal.aborted) setError(true);
       }
-    };
+    }
+    load();
+    return () => controller.abort();
+  }, [navigate, attempt]);
 
-    fetchOrders();
-  }, [navigate]);
-
-  if (loading) return <p>Carregando pedidos...</p>;
-  if (error) return <p style={{ color: "red" }}>{error}</p>;
-
-  // Função para calcular o total de cada pedido
-  const calcOrderTotal = (order) => {
-  let total = 0;
-
-  // PRODUTOS
-  order.items.products.forEach((item) => {
-    const unit =
-      Number(item.unit_price ?? 0);
-
-    const quantity = Number(item.quantity ?? 0);
-
-    total += unit * quantity;
-  });
-
-  // JIBBITZ (CORRIGIDO)
-  order.items.jibbitz.forEach((item) => {
-    const unit =
-      item.promo_unit_price && item.promo_unit_price > 0
-        ? Number(item.promo_unit_price)
-        : Number(item.base_price ?? 0);
-    const quantity = Number(item.quantity ?? 0);
-    total += unit * quantity;
-  });
-  return total.toFixed(2);
-};
-
-  return (
-    <div className="content-about">
-      <div className="Historico">
-        <div className="titulo">
-          <h2>Minhas compras</h2>
-        </div>
-
-        <div className="container_historico">
-          {orders.length > 0 ? (
-            orders.map((order) => {
-              const orderTotal = calcOrderTotal(order);
-
-              return (
-                <div className="pedido" key={order.order_id}>
-                  <div className="pedido-header">
-                    <p>
-                      <strong>Pedido nº:</strong> {order.order_id}
-                    </p>
-                    <p>
-                      <strong>Data:</strong>{" "}
-                      {new Date(order.order_date).toLocaleDateString()}
-                    </p>
-                    <p>
-                      <strong>Status:</strong> {order.status}
-                    </p>
+  return <section className="cx-page">
+    <div className="cx-wrap">
+      <h1><ShoppingBag /> Minhas compras</h1>
+      {error ? <div className="cx-empty" role="alert">
+        <p>Não foi possível carregar as compras.</p>
+        <button className="cx-primary" onClick={() => { setError(false); setAttempt(attempt + 1); }}><RefreshCw /> Tentar novamente</button>
+      </div> : !orders ? <p role="status">A carregar compras…</p> :
+        !orders.length ? <EmptyList icon={Package} title="Ainda não há compras" text="Os seus pedidos vão aparecer aqui." /> :
+        <div className="cx-stack">
+          {orders.map(order => {
+            const items = [...(order.items?.products || []), ...(order.items?.jibbitz || [])];
+            const status = order.status || order.payment_status;
+            return <details key={order.order_id} className="cx-order">
+              <summary>
+                <span><b>Pedido #{order.order_id}</b><br />{new Date(order.order_date).toLocaleDateString("pt-MZ")}</span>
+                <span className="cx-badge">{states[status] || status}</span>
+                <b>{money(order.total_amount)}</b><ChevronDown />
+              </summary>
+              {items.map(item => {
+                const accessory = item.jibbitz_id != null;
+                const total = accessory ? (Number(item.total_promo_price) > 0 ? item.total_promo_price : item.total_base_price)
+                  : Number(item.total_com_promocao) > 0 ? item.total_com_promocao : item.total_sem_promocao ?? item.unit_price * item.quantity;
+                return <article className="cx-item" key={(accessory ? "j" : "p") + item.order_item_id}>
+                  <ProductImage src={item.primary_image_url} />
+                  <div>
+                    <h2>{item.product_name || item.jibbitz_name}</h2>
+                    <p>{[item.color_name, item.size && "Tamanho " + item.size].filter(Boolean).join(" · ")}</p>
+                    <p>{item.quantity} × {money(total / item.quantity)}</p>
                   </div>
-
-                  <div className="pedido-items">
-                    {/* PRODUTOS */}
-                    {order.items.products.map((item) => (
-                      <div className="item" key={item.order_item_id}>
-                        <picture>
-                          <img
-                            src={item.primary_image_url || "/placeholder.png"}
-                            alt={item.product_name}
-                            loading="lazy"
-                          />
-                        </picture>
-                        <div className="item-info">
-                          <p>
-                            <strong>Produto:</strong> {item.product_name}
-                          </p>
-                          <p>
-                            <strong>Cor:</strong> {item.color_name} |{" "}
-                            <strong>Tamanho:</strong> {item.size}
-                          </p>
-                          <p>
-                            <strong>Quantidade:</strong> {item.quantity}
-                          </p>
-                          <p>
-                            <strong>Preço unitário:</strong>{" "}
-                            {Number(item.unit_price).toFixed(2)} MT
-                          </p>
-                        <p>
-  <strong>Total:</strong>{" "}
-  {(Number(item.unit_price ?? 0) * Number(item.quantity ?? 0)).toFixed(2)} MT
-</p>
-                        </div>
-                      </div>
-                    ))}
-
-                    {/* JIBBITZ */}
-                    {order.items.jibbitz.map((item) => (
-                      <div className="item" key={item.order_item_id}>
-                        <picture>
-                          <img
-                            src={item.primary_image_url || "/placeholder.png"}
-                            alt={item.jibbitz_name}
-                            loading="lazy"
-                          />
-                        </picture>
-                        <div className="item-info">
-                          <p>
-                            <strong>Produto:</strong> {item.jibbitz_name}
-                          </p>
-                          <p>
-                            <strong>Quantidade:</strong> {item.quantity}
-                          </p>
-                         <p>
-  <strong>Preço unitário:</strong>{" "}
-  {Number(
-    item.promo_unit_price > 0
-      ? item.promo_unit_price
-      : item.base_price
-  ).toFixed(2)} MT
-</p>
-                         <p>
-  <strong>Total:</strong>{" "}
-  {Number(
-    item.total_promo_price > 0
-      ? item.total_promo_price
-      : item.total_base_price
-  ).toFixed(2)} MT
-</p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="pedido-footer">
-                    <p>
-                      <strong>Total do pedido:</strong> {orderTotal} MT
-                    </p>
-                  </div>
-                </div>
-              );
-            })
-          ) : (
-            <p>Nenhum pedido encontrado.</p>
-          )}
-        </div>
-      </div>
+                  <b>{money(total)}</b>
+                </article>;
+              })}
+              {!items.length && <p>Detalhes dos artigos indisponíveis.</p>}
+            </details>;
+          })}
+        </div>}
     </div>
-  );
-};
-
-export default HistoricoCompras;
+  </section>;
+}

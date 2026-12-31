@@ -1,3 +1,4 @@
+import { notify } from '../../services/alerts';
 import React, { useState, useEffect } from 'react';
 
 function Carrinho() {
@@ -181,7 +182,7 @@ function Carrinho() {
                   Local de Entrega:
                   <input type="text" placeholder="Endereço de entrega" />
                 </label>
-                <button onClick={() => alert('Compra finalizada com sucesso!')}>Finalizar Compra</button>
+                <button onClick={() => notify('Compra finalizada com sucesso!', "success")}>Finalizar Compra</button>
                 <button onClick={handleCloseModal}>Fechar</button>
               </div>
             </div>

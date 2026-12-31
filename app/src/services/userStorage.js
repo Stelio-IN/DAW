@@ -1,3 +1,5 @@
+import { clearAlerts } from "./alerts.js";
+
 const USER_KEY = "auth_user";
 
 /**
@@ -35,4 +37,5 @@ export const isAuthenticated = () => {
  */
 export const clearUser = () => {
   localStorage.removeItem(USER_KEY);
+  clearAlerts();
 };

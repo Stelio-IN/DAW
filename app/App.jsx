@@ -1,4 +1,4 @@
-import React, { useLayoutEffect } from 'react';
+import { useLayoutEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import './src/index.css'; 
 import { FavoritesProvider } from "./src/context/FavoritesContext.jsx";
@@ -13,7 +13,6 @@ import Login from './src/pages/customer/Login.jsx';
 import SobreNos from './src/pages/customer/About.jsx'; 
 import Loja from './src/pages/customer/Loja.jsx'; 
 import Detalhes from './src/pages/customer/DetalhesProduto.jsx'; 
-import Pesquisa from './src/pages/customer/ProdutoDetalhado.jsx'; 
 import Pagamento from './src/pages/customer/Pay.jsx'; 
 import Favorito from './src/pages/customer/Favorito.jsx'; 
 import Historico from './src/pages/customer/HistoricoCompras.jsx'; 
@@ -24,7 +23,6 @@ import LojaJibbitz from './src/pages/customer/LojaJibbitz.jsx';
 
 
 // Componentes para Admin
-import AdminNav from './src/component/AdminNav.jsx';
 import AdminDetalheProduto from './src/pages/admin/AdminDetalheProduto.jsx';
 import AdminPedidos from './src/pages/admin/AdminPedidos.jsx';
 import AdminDashBoard from './src/pages/admin/AdminDashBoard.jsx';
@@ -43,12 +41,20 @@ import AdminPromotion from './src/pages/admin/AdminPromotion.jsx';
 
 import PrivateRoute from './src/component/PrivateRoute.jsx';
 import AdminRoute from './src/component/AdminRoute.jsx';
+import SystemAlert from './src/component/SystemAlert.jsx';
+import Profile from './src/pages/Profile.jsx';
+import { getUser } from './src/services/userStorage.js';
 import './src/assets/style/storefront-responsive.css';
+import './src/assets/style/customer.css';
+import './src/assets/style/market.css';
+import './src/assets/style/profile.css';
 function MainApp() {
   const location = useLocation();
 
   // Verifica se estamos em uma rota de Admin
-  const isAdminRoute = location.pathname.startsWith('/admin');
+  const isAdminRoute = /^\/admin(?:\/|$)/i.test(location.pathname);
+  const showStoreNavigation = !isAdminRoute && !/^\/login\/?$/i.test(location.pathname);
+  const user = getUser();
   const hideFooter = /^\/(?:carrinho|pagamento)\/?$/i.test(location.pathname);
 
   useLayoutEffect(() => {
@@ -65,10 +71,13 @@ function MainApp() {
     }
   }, [location.key, location.hash, isAdminRoute]);
 
+  if (!isAdminRoute && user?.token && user.tipo_usuario === 'admin') {
+    return <Navigate to="/admin/dashboard" replace />;
+  }
+
   return (
     <div className={isAdminRoute ? "App admin-app" : "App storefront"}>
-      {/* Renderiza Nav e Footer apenas se não estiver em uma rota Admin */}
-      {!isAdminRoute && <Nav />}
+      {showStoreNavigation && <Nav />}
 
       <div style={{ display: 'flex', flexGrow: 1 }}>
         <main style={{ flexGrow: 1 }}>
@@ -76,11 +85,12 @@ function MainApp() {
             {/* Rotas públicas */}
             <Route path="/" element={<Home />} />
             <Route path="/login" element={<Login />} />
+            <Route path="/perfil" element={<PrivateRoute><Profile /></PrivateRoute>} />
             <Route path="/sobre-nos" element={<SobreNos />} />
             <Route path="/loja" element={<Loja />} />
             <Route path="/jibbitz" element={<LojaJibbitz />} />
             <Route path="/produto/detalhes/:productID" element={<Detalhes />} />
-            <Route path="/pesquisa" element={<Pesquisa />} />
+            <Route path="/pesquisa" element={<Loja />} />
             <Route path="/jibbitz/detalhes/:jibbitzID" element={<DetalheJibbitz />} />
             <Route path="/favoritos" element={
               <PrivateRoute>
@@ -112,7 +122,9 @@ function MainApp() {
               </AdminRoute>
             }>
               <Route index element={<Navigate to="dashboard" replace />} />
+              <Route path="*" element={<Navigate to="/admin/dashboard" replace />} />
               <Route path="dashboard" element={<AdminDashBoard />} />
+              <Route path="perfil" element={<Profile />} />
               <Route path="Pedidos" element={<AdminPedidos />} />
               <Route path="pedido/detalhe/:IdPedido?" element={<AdminDetalhePedido />} />
               <Route path="produtos" element={<AdminProduto />} />
@@ -132,7 +144,7 @@ function MainApp() {
         </main>
       </div>
 
-      {!isAdminRoute && !hideFooter && <Footer />}
+      {showStoreNavigation && !hideFooter && <Footer />}
     </div>
   );
 }
@@ -140,6 +152,7 @@ function MainApp() {
 function App() {
   return (
     <Router>
+      <SystemAlert />
       <FavoritesProvider>
         <MainApp />
       </FavoritesProvider>

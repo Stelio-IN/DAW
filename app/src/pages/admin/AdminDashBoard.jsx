@@ -1,6 +1,8 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { PackagePlus, ShoppingBag, Boxes } from "lucide-react";
 import { adminFetch as fetch } from "../../services/adminFetch";
-import { FiUsers, FiDollarSign, FiBox, FiShoppingCart } from "react-icons/fi";
+import { FiDollarSign, FiShoppingCart } from "react-icons/fi";
 import {
   LineChart,
   CartesianGrid,
@@ -14,7 +16,6 @@ import {
   Cell,
   BarChart,
   Bar,
-  Legend,
 } from "recharts";
 import "../../assets/style/admindashboard.css";
 
@@ -27,11 +28,9 @@ const AdminDashboard = () => {
   const [vendasPorCategoria, setVendasPorCategoria] = useState([]);
   const [categoriasMensais, setCategoriasMensais] = useState([]);
   const [mesSelecionado, setMesSelecionado] = useState("");
-  const [dadosHora, setDadosHora] = useState([]);
   const [dados, setDados] = useState([]);
-const [produtosMargem, setProdutosMargem] = useState([]);
+  const [produtosMargem, setProdutosMargem] = useState([]);
   const [lucroMensal, setLucroMensal] = useState(0);
-  const [lucroSemPromo, setLucroSemPromo] = useState(0);
   const [perdaPromocao, setPerdaPromocao] = useState(0);
   const [vendasPromocao, setVendasPromocao] = useState(0);
 
@@ -43,10 +42,6 @@ const [produtosMargem, setProdutosMargem] = useState([]);
     )}`;
   });
 
-  const [dataSelecionada, setDataSelecionada] = useState(() => {
-    const hoje = new Date();
-    return hoje.toISOString().split("T")[0]; // formato: yyyy-mm-dd
-  });
 
   const ticketMedio = totalPedidos > 0 ? receitaMensal / totalPedidos : 0;
 
@@ -213,13 +208,17 @@ const [produtosMargem, setProdutosMargem] = useState([]);
 
   return (
     <div className="admin-dashboard">
-      <main className="admin-main">
+      <div className="admin-main">
         <div className="admin-container">
-          <header className="dashboard-heading">
+          <div className="dashboard-heading">
             <p>PAINEL ADMINISTRATIVO</p>
             <h1>Visão geral</h1>
-            <span>Acompanhe as vendas e o desempenho da sua loja.</span>
-          </header>
+            <div className="dashboard-shortcuts">
+              <Link to="/admin/produto/adicionar"><PackagePlus /> Adicionar produto</Link>
+              <Link to="/admin/pedidos"><ShoppingBag /> Pedidos</Link>
+              <Link to="/admin/produto/estoque-visao-geral"><Boxes /> Ver stock</Link>
+            </div>
+          </div>
           <div className="kpi-grid">
             {[
               {
@@ -231,7 +230,7 @@ const [produtosMargem, setProdutosMargem] = useState([]);
               },
               {
                 icon: <FiShoppingCart />,
-                title: "Nº vendas em Promoção",
+                title: "Artigos em promoção vendidos",
                 value: vendasPromocao,
               },
               {
@@ -251,7 +250,7 @@ const [produtosMargem, setProdutosMargem] = useState([]);
               },
               {
                 icon: <FiShoppingCart />,
-                title: "Pedidos/Compras",
+                title: "Pedidos",
                 value: totalPedidos,
               },
               {
@@ -274,7 +273,7 @@ const [produtosMargem, setProdutosMargem] = useState([]);
 
           <div className="chart-grid">
             <div className="chart-card">
-              <h3>Faturamento Diario (Mensal)</h3>
+              <h3>Facturação diária do mês</h3>
               <ResponsiveContainer width="100%" height={250}>
                 <LineChart data={faturamentoPorDia}>
                   <CartesianGrid strokeDasharray="3 3" />
@@ -486,7 +485,7 @@ const [produtosMargem, setProdutosMargem] = useState([]);
 
 
             <div className="chart-card">
-              <h3>Distribuição por Gêneros</h3>
+              <h3>Vendas por género</h3>
               <ResponsiveContainer width="100%" height={250}>
                 <PieChart>
                   <Pie
@@ -534,7 +533,7 @@ const [produtosMargem, setProdutosMargem] = useState([]);
 
       
         </div>
-      </main>
+      </div>
     </div>
   );
 };

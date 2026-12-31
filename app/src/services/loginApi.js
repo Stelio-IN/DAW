@@ -1,3 +1,4 @@
+import { notify } from './alerts';
 import axios from 'axios';
 
 // Configuração da instância axios
@@ -29,10 +30,10 @@ const handleLogin = async (email, password) => {
         setUserEmail(data.email); // Assume que o servidor retorna o email
         navigate('/'); // Redireciona para a página inicial
       } else {
-        alert(data.message || 'Erro no login');
+        notify(data.message || 'Erro no login', "error");
       }
     } catch (error) {
-      alert('Erro de comunicação com o servidor');
+      notify('Erro de comunicação com o servidor', "error");
     }
   };
   

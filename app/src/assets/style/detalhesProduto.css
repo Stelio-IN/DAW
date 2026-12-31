@@ -82,11 +82,11 @@ html, body {
 
  .cart{
     border-radius: 35px;
-    color: white;
+    color: #000;
     padding: 13px;
     border: none;
     width: 240px;
-    background: rgb(0, 0, 0);
+    background: #c3f561;
     font-weight: 900;
 
  }

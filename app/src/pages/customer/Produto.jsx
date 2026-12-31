@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from 'react';
+import { isAuthenticated } from '../../services/userStorage';
+import { notify } from '../../services/alerts';
 import { useParams, useNavigate } from 'react-router-dom';
 
 function Produtos() {
@@ -24,6 +26,11 @@ function Produtos() {
 
   // Função para adicionar um produto ao carrinho e salvar no localStorage
   const addToCart = (product) => {
+    if (!isAuthenticated()) {
+      notify("Inicie sessão para adicionar artigos ao carrinho.");
+      navigate("/login");
+      return;
+    }
     const currentCart = JSON.parse(localStorage.getItem('cart')) || [];
     const updatedCart = [...currentCart, product];
     localStorage.setItem('cart', JSON.stringify(updatedCart));

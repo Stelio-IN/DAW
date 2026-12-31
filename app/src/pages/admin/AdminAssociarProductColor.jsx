@@ -1,3 +1,4 @@
+import { notify } from '../../services/alerts';
 import React, { useEffect, useState } from 'react';
 import { adminFetch as fetch } from '../../services/adminFetch';
 import AssociationProductPicker from '../../component/AssociationProductPicker';
@@ -55,7 +56,7 @@ const AdminCoresProduto = () => {
       const arrayData = Array.isArray(data) ? data : [data];
 
       if (arrayData.length === 0) {
-        alert('Este produto ainda não possui cores associadas!');
+        notify('Este produto ainda não possui cores associadas!');
       }
 
       console.log('[LOG] coresProduto setadas:', arrayData);
@@ -69,7 +70,7 @@ const AdminCoresProduto = () => {
   /* ================= ASSOCIAR COR AO PRODUTO ================= */
   const associarCor = async () => {
     if (!produtoSelecionado || !corSelecionada) {
-      alert('Selecione produto e cor');
+      notify('Selecione produto e cor');
       return;
     }
 
@@ -97,10 +98,10 @@ const AdminCoresProduto = () => {
       setCorSelecionada('');
       setStock('');
       fetchCoresProduto(produtoSelecionado);
-      alert('Cor associada com sucesso!');
+      notify('Cor associada com sucesso!', "success");
     } catch (err) {
       console.error('[ERROR] Erro ao associar cor:', err);
-      alert('Erro ao associar cor: ' + err.message);
+      notify('Erro ao associar cor: ' + err.message, "error");
     }
   };
 

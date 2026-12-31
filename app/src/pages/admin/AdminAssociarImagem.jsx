@@ -1,3 +1,4 @@
+import { confirmAction, notify } from '../../services/alerts';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { adminFetch as fetch } from '../../services/adminFetch';
 import { Star, Pencil, Trash2, Check, ArrowRight, Image as ImageIcon } from 'lucide-react';
@@ -46,7 +47,7 @@ const AdminProductImages = () => {
 
   /* ================= ADD ================= */
   const handleSalvarImagem = async () => {
-    if (!imageUrl) return alert('Informe a URL da imagem');
+    if (!imageUrl) return notify('Informe a URL da imagem');
 
     const res = await fetch(`${API}/product-images`, {
       method: 'POST',
@@ -71,7 +72,7 @@ const AdminProductImages = () => {
 
   /* ================= DELETE ================= */
   const handleDeleteImage = async (imageId) => {
-    if (!window.confirm('Eliminar esta imagem?')) return;
+    if (!await confirmAction('Eliminar esta imagem?')) return;
 
     await fetch(`${API}/product-images/${imageId}`, {
       method: 'DELETE',

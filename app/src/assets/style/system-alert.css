@@ -1,0 +1,47 @@
+.system-alert {
+  position: fixed;
+  inset: auto 18px 22px auto;
+  z-index: 100000;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(410px, calc(100vw - 36px));
+  padding: 14px 12px 14px 20px;
+  border: 1px solid #d4e2d8;
+  border-left: 5px solid #5892dd;
+  border-radius: 16px;
+  background: white;
+  color: #000;
+  box-shadow: 0 10px 42px #132c2330;
+  font: 550 15px/1.45 system-ui;
+  overflow-wrap: anywhere;
+}
+.system-alert svg { flex: none; width: 22px; height: 22px; }
+.system-alert[data-type=success] { border-left-color: #5aa536; }
+.system-alert[data-type=error] { border-left-color: #d53535; }
+.system-alert button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 42px;
+  min-height: 42px;
+  margin-left: auto;
+  padding: 8px;
+  border: none;
+  border-radius: 12px;
+  color: #000;
+  background: #eff4f0;
+  font: inherit;
+}
+.system-alert button:hover { background: #dfe9e1; }
+dialog.system-alert { inset: 0; margin: auto; padding: 22px; max-height: calc(100dvh - 40px); overflow: auto; border-left-color: #eca135; }
+dialog.system-alert[data-type=error] { border-left-color: #d53535; }
+dialog.system-alert:not([open]) { display: none; }
+dialog.system-alert[open] { display: block; }
+dialog.system-alert::backdrop { background: #0d221a70; }
+dialog.system-alert h2, dialog.system-alert div { display: flex; align-items: center; gap: 12px; }
+dialog.system-alert h2 { font: 700 19px system-ui; color: #000; }
+dialog.system-alert p { margin: 16px 0; color: #000; }
+dialog.system-alert div { justify-content: flex-end; }
+dialog.system-alert button { margin: 0; padding: 10px 16px; }
+dialog.system-alert button:last-child { background: #c3f561; }

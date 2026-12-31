@@ -1,3 +1,4 @@
+import { notify } from '../../services/alerts';
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import "../../assets/style/about.css";
@@ -84,13 +85,13 @@ const ProdutoDetalhado = () => {
   // =========================
   const addToCart = () => {
     if (!isAuthenticated()) {
-      alert("Precisa estar logado para adicionar ao carrinho");
-      navigate("/login");
+      notify("Inicie sessão para adicionar artigos ao carrinho.");
+      navigate("/login", { state: { from: window.location.pathname } });
       return;
     }
 
     if (!product || !corSelecionada || !tamanhoSelecionado) {
-      alert("Selecione cor e tamanho");
+      notify("Selecione cor e tamanho");
       return;
     }
 
@@ -144,19 +145,15 @@ const ProdutoDetalhado = () => {
     }
 
     localStorage.setItem("cart", JSON.stringify(currentCart));
-    alert("Produto adicionado ao carrinho");
+    window.dispatchEvent(new Event("cart-change"));
+    notify("Produto adicionado ao carrinho", "success");
   };
 
   // =========================
   // Função adicionar/remover favoritos com verificação de login
   // =========================
   const handleToggleFavorite = (prod) => {
-    if (!isAuthenticated()) {
-      alert("Precisa estar logado para adicionar aos favoritos");
-      navigate("/login");
-      return;
-    }
-    toggleFavorite(prod);
+    toggleFavorite({ ...prod, primary_image_url: imagemPrincipal || prod.primary_image_url });
   };
 
   if (!product || !product.colors || product.colors.length === 0) {
@@ -234,8 +231,8 @@ const ProdutoDetalhado = () => {
                 </span>
                 <span
                   style={{
-                    background: "red",
-                    color: "white",
+                    background: "#ffdada",
+                    color: "#000",
                     padding: "4px 8px",
                     borderRadius: "6px",
                     marginLeft: "10px",

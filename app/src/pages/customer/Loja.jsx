@@ -1,403 +1,133 @@
-import React, { useState, useEffect, useRef } from "react";
-import { Link } from "react-router-dom";
-import "../../assets/style/loja.css";
-import { useFavorites } from "../../context/FavoritesContext";
-import {  FiHeart, FiFilter } from "react-icons/fi";
-import { FaHeart } from "react-icons/fa";
-function Loja() {
-  const [openFilters, setOpenFilters] = useState([]); // Array para filtros abertos
-  const [genders, setGenders] = useState([]);
-  const [selectedGender, setSelectedGender] = useState([]);
-  const [colors, setColors] = useState([]);
-  const [selectedColor, setSelectedColor] = useState([]);
-  const [sizes, setSizes] = useState([]);
-  const [selectedSizes, setSelectedSizes] = useState([]);
-  const [categories, setCategories] = useState([]);
-  const [selectedCategories, setSelectedCategories] = useState([]);
-  const [selectedPriceRange, setSelectedPriceRange] = useState({
-    min: 0,
-    max: 5000,
+import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { ChevronDown, Search, SlidersHorizontal, X } from "lucide-react";
+import PropTypes from "prop-types";
+import CatalogueCards from "./CatalogueCards";
+import { useCatalogue, itemName, itemPrice } from "./useCatalogue";
+
+const genders = { 2: "Homem", 3: "Mulher", 4: "Unissex" };
+const selected = (params, key) => (params.get(key) || "").split(",").filter(id => /^\d+$/.test(id));
+
+export default function Loja({ accessories = false }) {
+  const [params, setParams] = useSearchParams();
+  const [expanded, setExpanded] = useState(false);
+  const category = accessories ? "jibbitzCategory" : "category";
+  const categories = useCatalogue(accessories ? "jibbitz/categories" : "categories");
+  const gender = useCatalogue(accessories ? null : "gender");
+  const color = useCatalogue(accessories ? null : "colors");
+  const size = useCatalogue(accessories ? null : "sizes");
+  const groups = [
+    ...(!accessories ? [["gender","Género",gender]] : []),
+    [category,"Categoria",categories],
+    ...(!accessories ? [["color","Cor",color],["size","Tamanho",size]] : []),
+  ];
+  const query = new URLSearchParams();
+  const search = params.get("search") || "";
+  const sort = params.get("sort") || "default";
+  const active = [];
+  const filters = groups.map(([key,title,source]) => {
+    const ids = selected(params,key);
+    if (ids.length) query.set(key, ids.join(","));
+    const options = source.items.map(entry => ({
+      id: String(entry[(key === category ? "category" : key) + "_id"]),
+      label: entry.name ?? entry.size,
+      hex: entry.hex_code,
+    }));
+    for (const id of ids) {
+      const label = options.find(o => o.id === id)?.label ?? (key === "gender" && genders[id] || title + " " + id);
+      active.push({ key, label, id });
+    }
+    return { key, title, source, ids, options };
   });
-  const [appliedFilters, setAppliedFilters] = useState([]);
-  const [sortOption, setSortOption] = useState("A-Z");
-  const [searchTerm, setSearchTerm] = useState("");
-  const [filtroOpen, setFiltroOpen] = useState(false);
-  const [products, setProducts] = useState([]); // Novidade: produtos buscados
-  const [error, setError] = useState(null);
-  const { favorites, toggleFavorite } = useFavorites();
-  const tamanhoRef = useRef();
-const [currency, setCurrency] = useState("MZN"); 
-  const toggleFiltro = () => setFiltroOpen(!filtroOpen);
+  if (search) query.set("search", search);
+  const source = useCatalogue(accessories ? "jibbitz/jibs/" : "products/pr/filters?" + query);
+  const chosen = selected(params,category);
+  const min = params.get("minPrice");
+  const max = params.get("maxPrice");
+  const items = source.items.filter(item => {
+    if (accessories && chosen.length && !chosen.includes(String(item.category_id))) return false;
+    if (accessories && !itemName(item).toLowerCase().includes(search.toLowerCase())) return false;
+    return (!min || itemPrice(item) >= Number(min)) && (!max || itemPrice(item) <= Number(max));
+  });
+  if (sort === "asc" || sort === "desc") items.sort((a,b) => (itemPrice(a)-itemPrice(b)) * (sort === "asc" ? 1 : -1));
+  if (sort === "az" || sort === "za") items.sort((a,b) => itemName(a).localeCompare(itemName(b),"pt") * (sort === "az" ? 1 : -1));
 
-  const handleClickOutside = (event) => {
-    if (tamanhoRef.current && !tamanhoRef.current.contains(event.target)) {
-      // não faz nada
+  function update(values) {
+    const next = new URLSearchParams(params);
+    for (const [key,value] of Object.entries(values)) {
+      if (value) next.set(key,value);
+      else next.delete(key);
     }
-  };
-
-  useEffect(() => {
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
-  const updateAppliedFilters = (filterType, filterLabel) => {
-    let updatedFilters = [...appliedFilters];
-    const filterIndex = updatedFilters.findIndex(
-      (filter) => filter.label === filterLabel
-    );
-
-    if (filterIndex === -1) {
-      updatedFilters.push({ type: filterType, label: filterLabel });
-    } else {
-      updatedFilters = updatedFilters.filter(
-        (filter) => filter.label !== filterLabel
-      );
-    }
-
-    setAppliedFilters(updatedFilters);
-  };
-
-  // Busca dados estáticos para filtros
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const [catRes, sizeRes, genderRes, colorRes] = await Promise.all([
-          fetch("http://localhost:3005/api/categories"),
-          fetch("http://localhost:3005/api/sizes"),
-          fetch("http://localhost:3005/api/gender"),
-          fetch("http://localhost:3005/api/colors"),
-        ]);
-        setCategories(await catRes.json());
-        setSizes(await sizeRes.json());
-        setGenders(await genderRes.json());
-        setColors(await colorRes.json());
-      } catch (err) {
-        console.error(err);
-      }
-    };
-    fetchData();
-  }, []);
-
-  // Monta query string e busca produtos
-  const fetchProducts = async () => {
-    try {
-      const params = new URLSearchParams();
-
-      if (selectedCategories.length > 0) params.append("category", selectedCategories.join(","));
-      if (selectedGender.length > 0) params.append("gender", selectedGender.join(","));
-      if (selectedColor.length > 0) params.append("color", selectedColor.join(","));
-      if (selectedSizes.length > 0) params.append("size", selectedSizes.join(","));
-      if (selectedPriceRange.min !== 0) params.append("priceMin", selectedPriceRange.min);
-      if (selectedPriceRange.max !== 5000) params.append("priceMax", selectedPriceRange.max);
-      if (searchTerm.trim() !== "") params.append("search", searchTerm.trim());
-
-      const res = await fetch(`http://localhost:3005/api/products/pr/filters?${params.toString()}`);
-      const data = await res.json();
-      setProducts(data);
-    } catch (err) {
-      console.error(err);
-    }
-  };
-
-  // Sempre que qualquer filtro, preço ou search mudar, busca produtos
-  useEffect(() => {
-    fetchProducts();
-  }, [selectedCategories, selectedGender, selectedColor, selectedSizes, selectedPriceRange, searchTerm]);
-
-  // Seleção de filtros
-  const handleCategorySelect = (categoryId) => {
-    const updated = selectedCategories.includes(categoryId)
-      ? selectedCategories.filter((id) => id !== categoryId)
-      : [...selectedCategories, categoryId];
-    setSelectedCategories(updated);
-    const label = categories.find((c) => c.category_id === categoryId)?.name;
-    updateAppliedFilters("Category", label);
-  };
-
-  const handleGenderSelect = (genderId) => {
-    const updated = selectedGender.includes(genderId)
-      ? selectedGender.filter((id) => id !== genderId)
-      : [...selectedGender, genderId];
-    setSelectedGender(updated);
-    const label = genders.find((g) => g.gender_id === genderId)?.name;
-    updateAppliedFilters("Gender", label);
-  };
-
-  const handleColorSelect = (colorId) => {
-    const updated = selectedColor.includes(colorId)
-      ? selectedColor.filter((id) => id !== colorId)
-      : [...selectedColor, colorId];
-    setSelectedColor(updated);
-    const label = colors.find((c) => c.color_id === colorId)?.name;
-    updateAppliedFilters("Color", label);
-  };
-
-  const handleSizeSelect = (sizeId) => {
-    const updated = selectedSizes.includes(sizeId)
-      ? selectedSizes.filter((id) => id !== sizeId)
-      : [...selectedSizes, sizeId];
-    setSelectedSizes(updated);
-    const label = sizes.find((s) => s.size_id === sizeId)?.size;
-    updateAppliedFilters("Size", label);
-  };
-
-  const handlePriceChange = (field, value) => {
-    const newRange = { ...selectedPriceRange, [field]: Number(value) };
-    if (newRange.min <= newRange.max) setSelectedPriceRange(newRange);
-    else setError("Preço mínimo deve ser menor ou igual ao máximo");
-  };
-
-  // Abre ou fecha filtro individual
-  const handleFilterClick = (filter) => {
-    setOpenFilters((prev) =>
-      prev.includes(filter)
-        ? prev.filter((f) => f !== filter)
-        : [...prev, filter]
-    );
-  };
-
-
-   const convertPrice = (price, targetCurrency) => {
-    if (targetCurrency === "MZN") {
-      return price.toFixed(2); // Retorna o preço original se for MZN ou a taxa não existir
-    }
-  };
-
-  return (
-    <div className="content-loja1">
-      <div className="shop_filter_container">
-        <input type="radio" id="filtragem" name="menu_toggle" />
-        <input type="radio" id="cancel_filtragem" name="menu_toggle" />
-
-        <div className="filter_container">
-          <label
-            htmlFor="cancel_filtragem"
-            className="cancel_filtragem"
-            onClick={toggleFiltro}
-          >
-            &times;
-          </label>
-
-          <div className="filtros">
-            <h3>Filtros</h3>
-
-            <div className="applied-filters">
-              {appliedFilters.map((f, i) => (
-                <div key={i} className="filter-tag">
-                  <span>{f.label}</span>
-                </div>
-              ))}
-            </div>
-
-            {/* Categoria */}
-            <div onClick={() => handleFilterClick("estilo")}>
-              <h4>Estilo</h4>
-              {openFilters.includes("estilo") && (
-                <div className="filter-options">
-                  {categories.map((c) => (
-                    <label key={c.category_id}>
-                      <input
-                        type="checkbox"
-                        checked={selectedCategories.includes(c.category_id)}
-                        onClick={(e) => e.stopPropagation()}
-                        onChange={() => handleCategorySelect(c.category_id)}
-                      />
-                      {c.name}
-                    </label>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* Cores */}
-            <div onClick={() => handleFilterClick("cor")}>
-              <h4>Cor</h4>
-              {openFilters.includes("cor") && (
-                <div className="filter-options">
-                  {colors.map((c) => (
-                    <label key={c.color_id}>
-                      <input
-                        type="checkbox"
-                        checked={selectedColor.includes(c.color_id)}
-                        onClick={(e) => e.stopPropagation()}
-                        onChange={() => handleColorSelect(c.color_id)}
-                      />
-                      {c.name}
-                    </label>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* Tamanho (sem tipo) */}
-            <div onClick={() => handleFilterClick("tamanho")}>
-              <h4>Tamanho</h4>
-              {openFilters.includes("tamanho") && (
-                <div className="filter-options" ref={tamanhoRef}>
-                  {sizes.map((s) => (
-                    <label key={s.size_id}>
-                      <input
-                        type="checkbox"
-                        checked={selectedSizes.includes(s.size_id)}
-                        onClick={(e) => e.stopPropagation()}
-                        onChange={() => handleSizeSelect(s.size_id)}
-                      />
-                      {s.size}
-                    </label>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* Gênero */}
-            <div onClick={() => handleFilterClick("genero")}>
-              <h4>Gênero</h4>
-              {openFilters.includes("genero") && (
-                <div className="filter-options">
-                  {genders.map((g) => (
-                    <label key={g.gender_id}>
-                      <input
-                        type="checkbox"
-                        checked={selectedGender.includes(g.gender_id)}
-                        onClick={(e) => e.stopPropagation()}
-                        onChange={() => handleGenderSelect(g.gender_id)}
-                      />
-                      {g.name}
-                    </label>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* Preço */}
-            <div onClick={() => handleFilterClick("preco")}>
-              <h4>Preço</h4>
-              {openFilters.includes("preco") && (
-                <div className="filter-options">
-                  <label>Mínimo:</label>
-                  <input
-                    type="number"
-                    value={selectedPriceRange.min}
-                    onClick={(e) => e.stopPropagation()}
-                    onChange={(e) => handlePriceChange("min", e.target.value)}
-                  />
-                  <label>Máximo:</label>
-                  <input
-                    type="number"
-                    value={selectedPriceRange.max}
-                    onClick={(e) => e.stopPropagation()}
-                    onChange={(e) => handlePriceChange("max", e.target.value)}
-                  />
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Pesquisa e ordenação */}
-        <div className="catalog-container1">
-          <input
-            type="text"
-            className="inputpesquisa"
-            placeholder="Pesquisar produtos..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
-
-          <div className="sort-by">
-            <p>Ordenar por:</p>
-            <select
-              value={sortOption}
-              onChange={(e) => setSortOption(e.target.value)}
-            >
-              <option value="A-Z">A-Z</option>
-              <option value="Z-A">Z-A</option>
-              <option value="mais-vendidos">Mais Vendidos</option>
-              <option value="preco-crescente">Preço: Menor para Maior</option>
-              <option value="preco-decrescente">Preço: Maior para Menor</option>
-            </select>
-          </div>
-
-          
-          <header className="catalog-header">
-            <h3>Filtros aplicáveis</h3>
-          </header>
-
-          <label htmlFor="filtragem" className="filtragem" onClick={toggleFiltro}>
-            <i className="bx bx-x"> Filtros </i>
-            <p><FiFilter /></p>
-          </label>
-
-          <section className="catalog-items1">
-                      {products.length > 0 ? (
-                        products.map((product) => (
-                          <div className="catalog-product1 product-card" key={product.product_id}>
-                            <picture className="catalog-image1">
-                              <img
-                                src={product.primary_image_url}
-                                alt={product.product_name}
-                                loading="lazy"
-                              />
-                            </picture>
-                            <div className="catalog-detail1">
-                              <p>
-                                <small>{product.product_name}</small>
-                              </p>
-                              <p>
-                                <samp>
-                                 {product.base_price} Mzn
-                                </samp>
-                              </p>
-                            </div>
-                            <div className="catalog-button1">
-                              <div className="colors">
-                            {Array.isArray(product.colors) &&
-                              // Filtra cores únicas pelo color_id
-                              Array.from(
-                                new Map(product.colors.map(c => [c.color_id, c])).values()
-                              ).map((color) => (
-                                <div
-                                  key={color.color_id}
-                                  className="color-box"
-                                  style={{ backgroundColor: color.hex_code }}
-                                  title={color.name}
-                                />
-                              ))}
-                          </div>
-                              <Link
-                                className="product-button1 product-card-link"
-                                to={`/produto/detalhes/${product.product_id}`}
-                                aria-label={`Ver detalhes de ${product.product_name}`}
-                              >
-                                Ver mais
-                              </Link>
-                              <button
-                                className="btn_favorito"
-                                onClick={() => {
-                                  console.log("Produto favorito clicado:", product);
-                                  toggleFavorite(product);
-                                }}
-                              >
-                                {favorites.some(
-                                  (item) => item.product_id === product.product_id,
-                                ) ? (
-                                  <FaHeart color={"gray"} />
-                                ) : (
-                                  <FiHeart size={25} />
-                                )}
-                              </button>
-                            </div>
-                          </div>
-                        ))
-                      ) : (
-                        <p>Não há produtos nessa categoria.</p>
-                      )}
-                    </section>
-        </div>
+    setParams(next);
+  }
+  function toggle(key,id) {
+    const ids = selected(params,key);
+    update({ [key]: (ids.includes(id) ? ids.filter(v => v !== id) : [...ids,id]).join(",") });
+  }
+  const count = active.length + Number(Boolean(search)) + Number(Boolean(min || max));
+  return <div className="cx-page market market-catalogue">
+    <div className="market-wrap">
+      <h1 className="sr-only">{accessories ? "Jibbitz" : "Loja"}</h1>
+      <div className="market-bar">
+        <button className="market-toggle" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+          <SlidersHorizontal /> Filtros {count || ""}
+        </button>
+        <form role="search" key={search} onSubmit={e => {
+          e.preventDefault();
+          update({ search: e.currentTarget.elements.term.value.trim() });
+        }}>
+          <input name="term" type="search" defaultValue={search} placeholder="Pesquisar artigos…" aria-label="Pesquisar artigos" />
+          <button aria-label="Pesquisar"><Search /></button>
+        </form>
+        <select aria-label="Ordenar por" value={sort} onChange={e => update({sort:e.target.value === "default" ? "" : e.target.value})}>
+          <option value="default">Ordenar por</option>
+          <option value="az">Nome A–Z</option><option value="za">Nome Z–A</option>
+          <option value="asc">Preço crescente</option><option value="desc">Preço decrescente</option>
+        </select>
       </div>
-      {error && <p style={{ color: "red" }}>{error}</p>}
+      {count > 0 && <div className="market-chips">
+        {active.map(({key,id,label}) => <button key={key+id} onClick={() => toggle(key,id)}>{label}<X /></button>)}
+        {search && <button onClick={() => update({search:""})}>{search}<X /></button>}
+        {(min || max) && <button onClick={() => update({minPrice:"",maxPrice:""})}>{min || "0"} – {max || "∞"} MZN<X /></button>}
+        <button className="cx-text" onClick={() => setParams(sort === "default" ? {} : { sort })}>Limpar filtros</button>
+      </div>}
+      <div className="market-layout">
+        <aside className={expanded ? "market-filters expanded" : "market-filters"}>
+          <h2><SlidersHorizontal /> Filtros</h2>
+          {filters.map(({key,title,source: list,options,ids},index) =>
+            <details key={key} open={index === 0 || ids.length > 0}>
+              <summary>{title}<ChevronDown /></summary>
+              {list.error && <button onClick={list.retry}>Tentar novamente</button>}
+              {list.loading && <p>A carregar…</p>}
+              <div className="market-options">
+                {options.map(option => <label key={option.id}>
+                  <input type="checkbox" checked={ids.includes(option.id)} onChange={() => toggle(key,option.id)} />
+                  {option.hex && <i style={{backgroundColor:option.hex}} />}{option.label}
+                </label>)}
+              </div>
+            </details>)}
+          <details open={Boolean(min || max)}>
+            <summary>Preço em MZN <ChevronDown /></summary>
+            <form key={min + ":" + max} onSubmit={e => {
+              e.preventDefault();
+              const {low,high} = e.currentTarget.elements;
+              if (low.value && high.value && Number(low.value) > Number(high.value)) {
+                high.setCustomValidity("O máximo deve ser igual ou superior ao mínimo.");
+                high.reportValidity();
+                return;
+              }
+              update({minPrice:low.value,maxPrice:high.value});
+            }} onInput={e => e.currentTarget.elements.high.setCustomValidity("")}>
+              <input name="low" type="number" min="0" step="0.01" placeholder="Mínimo" aria-label="Preço mínimo" defaultValue={min || ""} />
+              <input name="high" type="number" min="0" step="0.01" placeholder="Máximo" aria-label="Preço máximo" defaultValue={max || ""} />
+              <button className="cx-primary">Aplicar preço</button>
+            </form>
+          </details>
+          <button className="market-toggle" onClick={() => setExpanded(false)}>Ver resultados</button>
+        </aside>
+        <CatalogueCards source={source} items={items} />
+      </div>
     </div>
-  );
+  </div>;
 }
-
-export default Loja;
+Loja.propTypes = { accessories: PropTypes.bool };

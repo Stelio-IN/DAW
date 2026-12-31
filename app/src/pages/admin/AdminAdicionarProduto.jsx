@@ -1,3 +1,4 @@
+import { notify } from '../../services/alerts';
 import { useState, useEffect } from 'react';
 import { adminFetch as fetch } from '../../services/adminFetch';
 import { Link } from 'react-router-dom';
@@ -58,7 +59,7 @@ const AdminAdicionarProduto = () => {
       const data = await response.json();
       console.log('✅ RESPONSE DATA:', data);
 
-      alert(`✅ Produto criado com sucesso! ID: ${data.product_id}`);
+      notify(`Produto criado com sucesso! ID: ${data.product_id}`, "success");
 
       setForm({
         name: '',
@@ -71,7 +72,7 @@ const AdminAdicionarProduto = () => {
       });
     } catch (error) {
       console.error('🔥 CATCH ERROR:', error);
-      alert('❌ Erro ao criar produto');
+      notify('Erro ao criar produto', "error");
     }
   };
 
@@ -105,7 +106,7 @@ const AdminAdicionarProduto = () => {
     const descricao = descricaoCategoria.trim();
 
     if (!nome) {
-      alert('Digite o nome da categoria.');
+      notify('Digite o nome da categoria.');
       return;
     }
 
@@ -115,7 +116,7 @@ const AdminAdicionarProduto = () => {
     console.log('🔎 Categoria já existe?', jaExiste);
 
     if (jaExiste) {
-      alert('❌ Essa categoria já existe.');
+      notify('Essa categoria já existe.', "error");
       return;
     }
 
@@ -139,10 +140,10 @@ const AdminAdicionarProduto = () => {
       setCategorias((prev) => [...prev, novaCategoriaCriada]);
       setNovaCategoria('');
       setDescricaoCategoria('');
-      alert('✅ Categoria adicionada com sucesso!');
+      notify('Categoria adicionada com sucesso!', "success");
     } catch (error) {
       console.error('🔥 ERRO AO ADICIONAR CATEGORIA:', error);
-      alert('❌ Erro ao adicionar categoria.');
+      notify('Erro ao adicionar categoria.', "error");
     }
   };
 

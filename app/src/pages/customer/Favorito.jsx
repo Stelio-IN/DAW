@@ -1,47 +1,32 @@
-import React from "react";
+import { Link } from "react-router-dom";
+import { ArrowUpRight, Heart } from "lucide-react";
 import { useFavorites } from "../../context/FavoritesContext.jsx";
-import '../../assets/style/favorito.css'
-const Favoritos = () => {
+import { EmptyList, ProductImage } from "./CustomerUI";
+import { money, productKey, productUrl } from "./customerDisplay";
+
+export default function Favoritos() {
   const { favorites, toggleFavorite } = useFavorites();
-
-  return (
-    <div className="content-favorite">
-      <div className="contentoo">
-        <main>
-          <header className="cabecalho">
-            <h1>Meus Favoritos</h1>
-          </header>
-          <section className="favoritoo">
-            {favorites.length > 0 ? (
-              favorites.map((product) => (
-                <div key={product.product_id} className="productoo">
-                  <picture>
-                    <img
-                      src={product.primary_image_url}
-                      alt={product.product_name}
-                      loading="lazy"
-                    />
-                  </picture>
-                  <div className="detaill">
-                    <p>{product.product_name}</p>
-                    <samp>{product.price} MZN</samp>
-                  </div>
-                  <button onClick={() => toggleFavorite(product)} className="remove">
-                    Remover
-                  </button>
-                 {/* <button onClick={() => toggleFavorite(product)} className="add">
-                 Adicionar ao carrinho
-                  </button>*/}
-                </div>
-              ))
-            ) : (
-              <p>Você ainda não tem favoritos.</p>
-            )}
-          </section>
-        </main>
-      </div>
+  return <section className="cx-page">
+    <div className="cx-wrap">
+      <h1><Heart /> Favoritos <small>{favorites.length}</small></h1>
+      {!favorites.length ? <EmptyList icon={Heart} title="Ainda não tem favoritos"
+        text="Toque no coração de um artigo para o guardar aqui." /> :
+        <div className="cx-grid">
+          {favorites.map(item => {
+            const name = item.product_name || item.name;
+            const src = item.primary_image_url || item.image_url || item.images?.[0]?.image_url || item.colors?.[0]?.images?.[0]?.image_url;
+            return <article className="cx-card" key={productKey(item)}>
+              <Link to={productUrl(item)}>
+                <ProductImage src={src} />
+                <span className="cx-tag">{item.jibbitz_id ? "Jibbitz" : "Calçado"}</span>
+                <h2>{name}</h2>
+                <div className="cx-row"><b>{money(item.base_price ?? item.price)}</b><ArrowUpRight /></div>
+              </Link>
+              <button className="cx-icon" aria-label={"Remover dos favoritos " + name} title="Remover dos favoritos"
+                onClick={() => toggleFavorite(item)}><Heart fill="currentColor" /></button>
+            </article>;
+          })}
+        </div>}
     </div>
-  );
-};
-
-export default Favoritos;
+  </section>;
+}

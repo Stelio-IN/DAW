@@ -962,17 +962,19 @@ const filterProducts = async (req, res) => {
 
     // base
     let filters = `WHERE p.status = 'ativo'`;
+    const search = typeof req.query.search === "string" ? req.query.search.trim() : "";
+    if (search) filters += " AND (p.name LIKE :search OR p.description LIKE :search)";
 
-    // bloco OR dinâmico
-    const orConditions = [];
+    // Filtros do catálogo
+    const filterConditions = [];
 
-    if (categories) orConditions.push(`p.category_id IN (:categories)`);
-    if (genders) orConditions.push(`p.gender_id IN (:genders)`);
-    if (colors) orConditions.push(`pc.color_id IN (:colors)`);
-    if (sizes) orConditions.push(`pcs.size_id IN (:sizes)`);
+    if (categories) filterConditions.push(`p.category_id IN (:categories)`);
+    if (genders) filterConditions.push(`p.gender_id IN (:genders)`);
+    if (colors) filterConditions.push(`pc.color_id IN (:colors)`);
+    if (sizes) filterConditions.push(`pcs.size_id IN (:sizes)`);
 
     if (minPrice || maxPrice) {
-      orConditions.push(`
+      filterConditions.push(`
         (
           pcs.price_override BETWEEN :minPrice AND :maxPrice
           OR (pcs.price_override IS NULL AND p.price BETWEEN :minPrice AND :maxPrice)
@@ -980,9 +982,9 @@ const filterProducts = async (req, res) => {
       `);
     }
 
-    // aplica OR apenas se houver filtros
-    if (orConditions.length > 0) {
-      filters += ` AND ( ${orConditions.join(" OR ")} )`;
+    // Combina os critérios seleccionados
+    if (filterConditions.length > 0) {
+      filters += ` AND ( ${filterConditions.join(" AND ")} )`;
     }
 
     const query = `
@@ -1034,6 +1036,7 @@ const filterProducts = async (req, res) => {
     `;
 
     const replacements = {
+      search: `%${search}%`,
       categories,
       genders,
       colors,

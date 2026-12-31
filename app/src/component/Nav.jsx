@@ -1,451 +1,136 @@
-import React, { useState, useEffect } from "react";
-import { useNavigate, Link, useLocation } from "react-router-dom";
-import "../assets/style/menu.css";
-import LogoCrocs from "../assets/img/crocs_logo.webp";
-import navImg1 from "../assets/img/pose3.webp";
-import navImg2 from "../assets/img/pose1.webp";
-import navImg3 from "../assets/img/pose2.webp";
-
-import { FiArrowLeft, FiHeart } from "react-icons/fi";
-import { FaHeart, FaShoppingBag, FaShoppingCart } from "react-icons/fa";
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { ChevronDown, Heart, LogOut, Menu, Package, Search, ShoppingCart, UserRound, X } from "lucide-react";
 import { useFavorites } from "../context/FavoritesContext.jsx";
 import { getUser, clearUser } from "../services/userStorage.js";
+import "../assets/style/menu.css";
 
-const Navbar = () => {
-  const { favorites } = useFavorites(); // Hook para acessar favoritos
-  const [cartItemCount, setCartItemCount] = useState(0);
-  const [userName, setUserName] = useState(null);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [categories, setCategories] = useState([]);
-  const [jibbitzCategories, setJibbitzCategories] = useState([]);
+function cartCount() {
+  const cart = JSON.parse(localStorage.getItem("cart")) || [];
+  return cart.reduce((sum, item) => sum + (Number(item.quantity) || 1), 0);
+}
+
+export default function Navbar() {
+  const { favorites } = useFavorites();
+  const [count, setCount] = useState(cartCount);
+  const [panel, setPanel] = useState("");
+  const root = useRef(null);
+  const trigger = useRef(null);
   const navigate = useNavigate();
   const location = useLocation();
+  const user = getUser();
+  const name = user?.username || user?.email || "Minha conta";
+  const accountActions = <>
+    <Link to="/perfil" aria-current={location.pathname === "/perfil" ? "page" : undefined}>
+      <UserRound />Meu perfil
+    </Link>
+    <Link to="/minhasCompras"><Package />Minhas compras</Link>
+    <button type="button" onClick={() => {
+      clearUser();
+      setPanel("");
+      navigate("/login", { replace: true });
+    }}><LogOut />Terminar sessão</button>
+  </>;
 
-  // ===========================
-  // Puxar usuário logado e atualizar carrinho
-  // ===========================
-
-  // Atualiza usuário logado e carrinho sempre que muda de rota
   useEffect(() => {
-    setMenuOpen(false);
-    const user = getUser();
-
-    if (user) {
-      setUserName(user.username || user.email);
-      setIsLoggedIn(true);
-    } else {
-      setUserName(null);
-      setIsLoggedIn(false);
-    }
-
-    // Carrinho (mantém igual)
-    const storedCart = JSON.parse(localStorage.getItem("cart")) || [];
-    const itemCount = storedCart.reduce(
-      (total, item) => total + (item.quantity || 1),
-      0,
-    );
-    setCartItemCount(itemCount);
+    setPanel("");
+    const sync = () => setCount(cartCount());
+    sync();
+    window.addEventListener("storage", sync);
+    window.addEventListener("cart-change", sync);
+    return () => {
+      window.removeEventListener("storage", sync);
+      window.removeEventListener("cart-change", sync);
+    };
   }, [location]);
 
-  // ===========================
-  // Buscar categorias do backend
-  // ===========================
   useEffect(() => {
-    const fetchCategories = async () => {
-      try {
-        const res = await fetch("http://localhost:3005/api/categories");
-        if (!res.ok) throw new Error("Erro ao buscar categorias");
-        const data = await res.json();
-        setCategories(data);
-      } catch (error) {
-        console.error(error);
+    if (!panel) return;
+    const outside = event => {
+      if (!root.current.contains(event.target)) setPanel("");
+    };
+    const escape = event => {
+      if (event.key === "Escape") {
+        setPanel("");
+        trigger.current?.focus();
       }
     };
-    fetchCategories();
-  }, []);
-
-  useEffect(() => {
-    const fetchJibbitzCategories = async () => {
-      try {
-        const res = await fetch("http://localhost:3005/api/jibbitz/categories");
-        if (!res.ok) throw new Error("Erro ao buscar categorias de jibbitz");
-        const data = await res.json();
-        setJibbitzCategories(data);
-      } catch (error) {
-        console.error(error);
-      }
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("focusin", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("focusin", outside);
+      document.removeEventListener("keydown", escape);
     };
-    fetchJibbitzCategories();
-  }, []);
+  }, [panel]);
 
-  const handleLogout = () => {
-    clearUser();
-    setMenuOpen(false);
-    setUserName(null);
-    setIsLoggedIn(false);
-    navigate("/login");
-  };
+  const toggle = id => ({
+    type: "button",
+    "aria-expanded": panel === id,
+    onClick: event => {
+      trigger.current = event.currentTarget;
+      setPanel(panel === id ? "" : id);
+    },
+  });
+  const gender = new URLSearchParams(location.search).get("gender");
+  const current = location.pathname === "/loja" && ["2", "3", "4"].includes(gender)
+    ? "/loja?gender=" + gender : location.pathname;
+  const links = [
+    ["/", "Início"], ["/loja", "Loja"], ["/loja?gender=2", "Homem"],
+    ["/loja?gender=3", "Mulher"], ["/loja?gender=4", "Unissex"],
+    ["/jibbitz", "Jibbitz"], ["/sobre-nos", "Sobre nós"],
+  ].map(([url, title]) => (
+    <Link key={url} to={url} aria-current={current === url ? "page" : undefined}>{title}</Link>
+  ));
+  const shortcut = (url, label, Icon, total) => (
+    <Link className="shop-icon" to={url} aria-label={label + " (" + total + ")"} title={label}
+      aria-current={location.pathname === url ? "page" : undefined}>
+      <Icon />
+      {total > 0 && <span className="shop-count">{total > 99 ? "99+" : total}</span>}
+    </Link>
+  );
+
   return (
-    <nav>
-      <div className="wrapper">
-        <div className="logo">
-          <Link to="/">
-            <span
-              style={{
-                color: "rgb(0, 0, 0)",
-                fontWeight: "bold",
-                letterSpacing: "0.01em",
-                lineHeight: "90%",
-              }}
-              className="nav-brand"
-            >
-              Crocs<sup style={{ fontSize: "0.5rem" }}>TM</sup>
-            </span>
-          </Link>
+    <nav className="shop-nav" ref={root} aria-label="Navegação principal">
+      <div className="shop-bar">
+        <button className="shop-icon shop-mobile" {...toggle("menu")} aria-label={panel === "menu" ? "Fechar menu" : "Abrir menu"}>
+          {panel === "menu" ? <X /> : <Menu />}
+        </button>
+        {panel === "menu" && <div className="shop-pop shop-mobile shop-wide">
+          {links}
+        </div>}
+        <Link to="/" className="shop-brand" aria-label="Crocs · Início">crocs<sup>™</sup></Link>
+        <div className="shop-links">
+          {links}
         </div>
-
-        <input
-          type="radio"
-          name="slide"
-          id="menu-btn"
-          checked={menuOpen}
-          onChange={() => setMenuOpen(true)}
-        />
-        <input
-          type="radio"
-          name="slide"
-          id="cancel-btn"
-          checked={!menuOpen}
-          onChange={() => setMenuOpen(false)}
-        />
-        <ul className="nav-links">
-          <label
-            htmlFor="cancel-btn"
-            className="btn cancel-btn"
-          >
-            &times;
-          </label>
-
-          {isLoggedIn && (
-            <li className="nav-account-mobile">
-              <span className="nav-username">{userName}</span>
-              <button className="btn_logout" onClick={handleLogout}>
-                Logout
-              </button>
-            </li>
-          )}
-
-          {/*Home*/}
-          <li id="li">
-            <Link to="/" className="active">
-              Home
-            </Link>
-          </li>
-
-          {/*Novo*/}
-          <li id="li">
-            <Link to="#" className="desktop-item">
-              Novo
-            </Link>
-            <input type="checkbox" id="showDrop" />
-            <label htmlFor="showDrop" className="mobile-item">
-              Novo
-            </label>
-            <ul className="drop-menu">
-              <li>
-                <Link to="/loja?gender=2">Homem</Link>
-              </li>
-              <li>
-                <Link to="/loja?gender=3">Mulher</Link>
-              </li>
-              <li>
-                <Link to="/loja?gender=4">Unissex</Link>
-              </li>
-            </ul>
-          </li>
-
-          {/*Homem*/}
-          <li id="li">
-            <Link to="#" className="desktop-item">
-              Homem
-            </Link>
-            <input type="checkbox" id="showMega" />
-            <label htmlFor="showMega" className="mobile-item">
-              Homens
-            </label>
-            <div className="mega-box">
-              <div className="back-button">
-                <FiArrowLeft
-                  size={30}
-                  style={{ margin: "20px" }}
-                  onClick={() =>
-                    (document.getElementById("showMega").checked = false)
-                  }
-                />
-              </div>
-              <div className="content">
-                <div className="row">
-                  <img id="logoimg" src={LogoCrocs} alt="Crocs Logo" />
-                </div>
-
-                {/* Por Tendência */}
-                <div className="row">
-                  <ul className="mega-links">
-                    <h3>Por tendência</h3>
-                    {categories.map((cat) => (
-                      <li key={`trend-${cat.category_id}`}>
-                        <Link to={`/loja?gender=2&category=${cat.category_id}`}>
-                          {cat.name}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                {/* Clássicos */}
-                <div className="row">
-                  <ul className="mega-links">
-                    <h3>Clássicos</h3>
-                    {categories.map((cat) => (
-                      <li key={`classic-${cat.category_id}`}>
-                        <Link to={`/loja?gender=2&category=${cat.category_id}`}>
-                          {cat.name}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="row">
-                  <ul className="mega-links">
-                    <img src={navImg1} alt="Promo" />
-                    <button>Ver Oferta</button>
-                  </ul>
-                </div>
-              </div>
-            </div>
-          </li>
-
-          {/*Mulher*/}
-          <li id="li">
-            <Link to="#" className="desktop-item">
-              Mulher
-            </Link>
-            <input type="checkbox" id="showMegaM" />
-            <label htmlFor="showMegaM" className="mobile-item">
-              Mulheres
-            </label>
-            <div className="mega-box">
-              <div className="back-button">
-                <FiArrowLeft
-                  size={30}
-                  style={{ margin: "20px" }}
-                  onClick={() =>
-                    (document.getElementById("showMegaM").checked = false)
-                  }
-                />
-              </div>
-              <div className="content">
-                <div className="row">
-                  <ul className="mega-links">
-                    <h3>Por Estilo</h3>
-                    {categories.map((cat) => (
-                      <li key={`woman-${cat.category_id}`}>
-                        <Link to={`/loja?gender=3&category=${cat.category_id}`}>
-                          {cat.name}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="row">
-                  <ul className="mega-links">
-                    <h3>Clássicos</h3>
-                    {categories.map((cat) => (
-                      <li key={`woman-classic-${cat.category_id}`}>
-                        <Link to={`/loja?gender=3&category=${cat.category_id}`}>
-                          {cat.name}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="row">
-                  <ul className="mega-links">
-                    <li>
-                      <Link to="/oferta1">
-                        <img src={navImg2} alt="" />
-                      </Link>
-                      <button>Ver Oferta</button>
-                    </li>
-                  </ul>
-                </div>
-
-                <div className="row">
-                  <ul className="mega-links">
-                    <li>
-                      <Link to="/oferta2">
-                        <img src={navImg3} alt="" />
-                      </Link>
-                      <button>Ver Oferta</button>
-                    </li>
-                  </ul>
-                </div>
-              </div>
-            </div>
-          </li>
-
-          {/*Jibbitz*/}
-          <li id="li">
-            <Link to="/jibbitz" className="desktop-item">
-              Jibbitz
-            </Link>
-            <div className="mega-box">
-              <div className="back-button">
-                <FiArrowLeft
-                  size={30}
-                  style={{ margin: "20px" }}
-                  onClick={() =>
-                    document.getElementById("showMegaJ") &&
-                    (document.getElementById("showMegaJ").checked = false)
-                  }
-                />
-              </div>
-              <div className="content">
-                {/* Por Estilo */}
-                <div className="row">
-                  <ul className="mega-links">
-                    <h3>Por Estilo</h3>
-                    {jibbitzCategories.map((cat) => (
-                      <li key={`jibbitz-style-${cat.category_id}`}>
-                        <Link to={`/jibbitz?jibbitzCategory=${cat.category_id}`}>
-                          {cat.name}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                {/* Clássicos */}
-                <div className="row">
-                  <ul className="mega-links">
-                    <h3>Clássicos</h3>
-                    {jibbitzCategories.map((cat) => (
-                      <li key={`jibbitz-classic-${cat.category_id}`}>
-                        <Link to={`/jibbitz?jibbitzCategory=${cat.category_id}`}>
-                          {cat.name}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                {/* Ofertas */}
-                <div className="row">
-                  <ul className="mega-links">
-                    <li>
-                      <Link to="/oferta1">
-                        <img src={navImg2} alt="Oferta" />
-                      </Link>
-                      <button>Ver Oferta</button>
-                    </li>
-                  </ul>
-                </div>
-                <div className="row">
-                  <ul className="mega-links">
-                    <li>
-                      <Link to="/oferta2">
-                        <img src={navImg3} alt="Oferta" />
-                      </Link>
-                      <button>Ver Oferta</button>
-                    </li>
-                  </ul>
-                </div>
-              </div>
-            </div>
-          </li>
-
-          {/*Loja*/}
-          <li id="li">
-            <Link to="/loja">Loja</Link>
-          </li>
-
-          <li id="li">
-            <Link to="/sobre-nos">About us</Link>
-          </li>
-
-          {/*Login*/}
-          <li id="li_login">
-            {!isLoggedIn && (
-              <Link to="/login">
-                <button id="botao_login">Login</button>
-              </Link>
-            )}
-            <input
-              type="search"
-              id="botao_pesquisa"
-              placeholder="Pesquise aqui"
-            />
-          </li>
-        </ul>
-
-        {/* =========================== */}
-        {/* Botões do usuário, favoritos e carrinho */}
-        {/* =========================== */}
-        <div className="Componentes">
-          {isLoggedIn && (
-            <div className="nav-account-desktop">
-              <span className="nav-username" title={userName}>{userName}</span>
-              <button className="btn_logout" onClick={handleLogout}>
-                Logout
+        <div className="shop-actions">
+          <button className="shop-icon" {...toggle("search")} aria-label="Pesquisar calçado" title="Pesquisar calçado">
+            {panel === "search" ? <X /> : <Search />}
+          </button>
+          {panel === "search" && <form className="shop-pop shop-wide" role="search" onSubmit={event => {
+            event.preventDefault();
+            const term = event.currentTarget.elements.term.value.trim();
+            if (term) navigate("/loja?search=" + encodeURIComponent(term));
+          }}>
+            <input autoFocus required name="term" type="search" placeholder="Pesquisar calçado…" aria-label="Pesquisar calçado" />
+            <button type="submit" aria-label="Ver resultados"><Search /></button>
+          </form>}
+          {user?.token && shortcut("/favoritos", "Favoritos", Heart, favorites.length)}
+          {user?.token && shortcut("/carrinho", "Carrinho", ShoppingCart, count)}
+          {user?.token ? <>
+            <div className="shop-user">
+              <button className="shop-account" {...toggle("account")} aria-label={"Opções da conta de " + name}>
+                <UserRound /><span>{name}</span><ChevronDown />
               </button>
             </div>
-          )}
-
-          {!isLoggedIn && (
-            <Link to="/login">
-              <input type="button" className="btn_login" value="Login" />
-            </Link>
-          )}
-
-          <Link to="/favoritos" className="nav-icon-link" aria-label="Meus favoritos">
-            <FaHeart size={23} className="btn_favorite" />
-            {favorites.length > 0 && <span className="nav-count">{favorites.length}</span>}
-          </Link>
-
-          <Link
-            to="/carrinho"
-            className="nav-icon-link"
-            aria-label="Meu carrinho"
-          >
-            <FaShoppingCart
-              size={23}
-              className="btn_carrinho"
-            />
-            {cartItemCount > 0 && <span className="nav-count">{cartItemCount}</span>}
-          </Link>
-
-          <Link to="/minhasCompras" className="nav-icon-link" aria-label="Minhas compras">
-            <FaShoppingBag className="btn_sexto" size={23} />
-          </Link>
-
-          <input
-            type="search"
-            className="btn_pesquisa"
-            placeholder="Pesquise aquii"
-          />
+            {panel === "account" && <div className="shop-pop shop-profile">
+              <strong>{name}</strong>
+              {accountActions}
+            </div>}
+          </> : <Link className="shop-account" to="/login" aria-label="Entrar"><UserRound /><span>Entrar</span></Link>}
         </div>
-
-        <label htmlFor="menu-btn" className="btn menu-btn">
-          &#9776;
-          <i className="bx bx-menu"></i>
-        </label>
       </div>
     </nav>
   );
-};
-
-export default Navbar;
+}
