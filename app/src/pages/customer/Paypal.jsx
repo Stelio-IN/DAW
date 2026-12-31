@@ -1,99 +1,92 @@
-import { notify } from '../../services/alerts';
-import React, { useEffect, useState } from 'react';
-import { getToken } from '../../services/userStorage';
+import { useEffect, useRef, useState } from "react";
+import PropTypes from "prop-types";
+import { notify } from "../../services/alerts";
+import { getToken } from "../../services/userStorage";
 
-const PayPalButton = ({ totalMZN, onPaymentSuccess, cartItems }) => {
-  const [totalUSD, setTotalUSD] = useState(0);
-
-
-   // UseEffect para ver os itens do carrinho quando passados para o PayPalButton
-  useEffect(() => {
-    console.log("Itens do carrinho passados para PayPalButton:", cartItems);
-  }, [cartItems]);
-
-  useEffect(() => {
-    const fetchExchangeRate = async () => {
-      try {
-        const response = await fetch('https://open.er-api.com/v6/latest/MZN');
-        const data = await response.json();
-        const exchangeRate = data.rates.USD;
-        setTotalUSD((totalMZN * exchangeRate).toFixed(2));
-      } catch (error) {
-        console.error('Erro ao obter a taxa de câmbio:', error);
-      }
-    };
-
-    fetchExchangeRate();
-  }, [totalMZN]);
+export default function PayPalButton({ totalMZN, cartItems, onPaymentSuccess, onIssue, onBusy }) {
+  const container = useRef(null);
+  const callbacks = useRef({});
+  const [usd, setUsd] = useState("");
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    const renderPayPalButton = () => {
-      if (window.paypal && totalUSD > 0) {
-        window.paypal.Buttons({
-          createOrder: (data, actions) => {
-            if (!getToken()) throw new Error('Inicie sessão antes de pagar.');
-            return actions.order.create({
-              purchase_units: [
-                {
-                  amount: {
-                    currency_code: 'USD',
-                    value: totalUSD,
-                  },
-                },
-              ],
-            });
-          },
-          onApprove: (data, actions) => {
-            return actions.order.capture().then(async (details) => {
-              notify(`Pagamento concluído por ${details.payer.name.given_name}`, "success");
-          
-              // Dados do pagamento
-              const paymentData = {
+    callbacks.current = { onPaymentSuccess, onIssue, onBusy };
+  }, [onPaymentSuccess, onIssue, onBusy]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const target = container.current;
+    let buttons;
+    let capturing = false;
+
+    async function start() {
+      if (!window.paypal?.Buttons) throw new Error();
+      const response = await fetch("https://open.er-api.com/v6/latest/MZN", { signal: controller.signal });
+      if (!response.ok) throw new Error();
+      const rate = (await response.json()).rates?.USD;
+      const amount = (totalMZN * rate).toFixed(2);
+      if (!Number.isFinite(Number(amount)) || Number(amount) <= 0) throw new Error();
+      if (controller.signal.aborted) return;
+      setUsd(amount);
+      buttons = window.paypal.Buttons({
+        createOrder: (_, actions) => {
+          if (!getToken()) throw new Error("Sessão expirada.");
+          callbacks.current.onBusy(true);
+          return actions.order.create({ purchase_units: [{ amount: { currency_code: "USD", value: amount } }] });
+        },
+        onApprove: async (data, actions) => {
+          if (capturing) return;
+          capturing = true;
+          try {
+            const details = await actions.order.capture();
+            if (details.status !== "COMPLETED") throw new Error();
+            const saved = await fetch("http://localhost:3005/api/payments", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", Authorization: "Bearer " + getToken() },
+              body: JSON.stringify({
                 payerName: details.payer.name.given_name,
                 payerEmail: details.payer.email_address,
-                totalUSD: totalUSD,
+                totalUSD: amount,
                 orderId: details.id,
-                cartItems: cartItems, // Envia o carrinho completo
-              };
-
-              console.log("Dados do pagamento e carrinho sendo enviados:", paymentData); // Log para verificar
-          
-              // Enviar os dados para o servidor
-              try {
-                const token = getToken();
-                if (!token) throw new Error('Sessão expirada.');
-                const response = await fetch('http://localhost:3005/api/payments', {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-                  body: JSON.stringify(paymentData),
-                });
-          
-                const result = await response.json();
-                if (!response.ok) throw new Error(result.message || 'Falha ao registar pagamento.');
-                console.log('Resposta do servidor:', result);
-              } catch (error) {
-                console.error('Erro ao enviar os dados do pagamento:', error);
-                notify('O PayPal concluiu o pagamento, mas não foi possível registá-lo. Contacte o suporte com a referência do PayPal.', "error");
-                return;
-              }
-          
-              if (onPaymentSuccess) {
-                onPaymentSuccess(); // Esvazia o carrinho
-              }
+                cartItems,
+              }),
             });
-          },
-          onError: (err) => {
-            console.error('Erro no PayPal:', err);
-            notify('Não foi possível iniciar o pagamento. Verifique a sua sessão e tente novamente.', "error");
-          },
-        }).render('#paypal-button-container');
-      }
+            if (!saved.ok) throw new Error();
+            await callbacks.current.onPaymentSuccess(details.id);
+          } catch {
+            callbacks.current.onIssue(data.orderID || "PayPal");
+          }
+        },
+        onCancel: () => callbacks.current.onBusy(false),
+        onError: () => {
+          if (controller.signal.aborted || capturing) return;
+          callbacks.current.onBusy(false);
+          notify("Não foi possível iniciar o PayPal. Verifique a ligação e a sessão.", "error");
+        },
+      });
+      await buttons.render(target);
+    }
+    start().catch(() => { if (!controller.signal.aborted) setFailed(true); });
+    return () => {
+      controller.abort();
+      buttons?.close?.();
+      target.replaceChildren();
     };
+  }, [totalMZN, cartItems, attempt]);
 
-    renderPayPalButton();
-  }, [totalUSD, onPaymentSuccess, cartItems]); // Dependência de cartItems
+  return <div className="checkout-paypal">
+    {failed ? <div role="alert">PayPal indisponível neste momento.
+      <button type="button" className="cx-text" onClick={() => { setFailed(false); setUsd(""); setAttempt(n => n + 1); }}>Tentar novamente</button>
+    </div> : <p role="status">{usd ? "Total no PayPal · " + usd + " USD" : "A preparar o PayPal…"}</p>}
+    <div ref={container} hidden={failed} />
+  </div>;
+}
 
-  return <div id="paypal-button-container"></div>;
+PayPalButton.propTypes = {
+  totalMZN: PropTypes.number.isRequired,
+  cartItems: PropTypes.array.isRequired,
+  onPaymentSuccess: PropTypes.func.isRequired,
+  onIssue: PropTypes.func.isRequired,
+  onBusy: PropTypes.func.isRequired,
 };
-
-export default PayPalButton;

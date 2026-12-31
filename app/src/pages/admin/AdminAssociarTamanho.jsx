@@ -86,7 +86,7 @@ const AdminCoresTamanhos = () => {
       gender_id: formData.gender_id,
       stock_quantity: Number(formData.stock_quantity),
       sku: formData.sku,
-      price_override: Number(formData.price_override),
+      price_override: Number(formData.price_override) || null,
       cost_price: Number(formData.cost_price),
     };
 
@@ -209,7 +209,7 @@ const AdminCoresTamanhos = () => {
 
       <div className="form-group">
         <label htmlFor="variation-price">Preço (override)</label>
-        <input id="variation-price" type="number" name="price_override" value={formData.price_override} onChange={handleInputChange} />
+        <input id="variation-price" type="number" min="0" step="0.01" placeholder="Preço base" name="price_override" value={formData.price_override} onChange={handleInputChange} />
       </div>
 
       <div className="form-group">

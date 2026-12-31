@@ -5,6 +5,7 @@ import "../../assets/style/about.css";
 import "../../assets/style/detalhesProduto.css";
 import { useFavorites } from "../../context/FavoritesContext";
 import { isAuthenticated } from "../../services/userStorage.js";
+import { variantBasePrice } from "../../services/cartPrices.js";
 import Produto3D from "../../component/Produto3D";
 import ProductSuggestions from "../../component/ProductSuggestions";
 
@@ -96,6 +97,12 @@ const ProdutoDetalhado = () => {
     }
 
     const currentCart = JSON.parse(localStorage.getItem("cart")) || [];
+    const basePrice = variantBasePrice(tamanhoSelecionado, product);
+    const price = tamanhoSelecionado.is_on_promotion ? Number(tamanhoSelecionado.promo_price) : basePrice;
+    if (!Number.isFinite(price) || price <= 0) {
+      notify("Preço indisponível para este tamanho. Escolha outro tamanho.", "error");
+      return;
+    }
 
     const itemToAdd = {
       cart_item_id: `product_${tamanhoSelecionado.product_color_size_id}`,
@@ -117,14 +124,12 @@ const ProdutoDetalhado = () => {
       promo_stock_used: tamanhoSelecionado.promo_stock_used || null,
       promotion_name: tamanhoSelecionado.promotion_name || null,
       cost_price: tamanhoSelecionado.cost_price,
-      base_price: tamanhoSelecionado.base_price,
+      base_price: basePrice,
       promo_price: tamanhoSelecionado.promo_price,
       discount_percentage: tamanhoSelecionado.discount_percentage,
       is_on_promotion: tamanhoSelecionado.is_on_promotion,
 
-      price: tamanhoSelecionado.is_on_promotion
-        ? tamanhoSelecionado.promo_price
-        : tamanhoSelecionado.base_price,
+      price,
 
       stock_quantity: tamanhoSelecionado.stock_quantity,
       quantity: 1,
@@ -138,7 +143,7 @@ const ProdutoDetalhado = () => {
     if (existingIndex >= 0) {
       const existing = currentCart[existingIndex];
       if (existing.quantity < existing.stock_quantity) {
-        existing.quantity += 1;
+        currentCart[existingIndex] = { ...itemToAdd, quantity: Number(existing.quantity) + 1 };
       }
     } else {
       currentCart.push(itemToAdd);
@@ -218,7 +223,7 @@ const ProdutoDetalhado = () => {
                     marginRight: "10px",
                   }}
                 >
-                  {tamanhoSelecionado.base_price.toLocaleString("pt-MZ", {
+                  {variantBasePrice(tamanhoSelecionado, product).toLocaleString("pt-MZ", {
                     style: "currency",
                     currency: "MZN",
                   })}
@@ -266,7 +271,7 @@ const ProdutoDetalhado = () => {
               </>
             ) : (
               <span>
-                {(tamanhoSelecionado?.base_price || product.base_price).toLocaleString("pt-MZ", {
+                {variantBasePrice(tamanhoSelecionado, product).toLocaleString("pt-MZ", {
                   style: "currency",
                   currency: "MZN",
                 })}

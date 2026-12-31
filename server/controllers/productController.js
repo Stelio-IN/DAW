@@ -216,7 +216,7 @@ SELECT
               'size_type', st.name,
               'stock_quantity', pcs.stock_quantity,
 
-              'base_price', COALESCE(pcs.price_override, p.price),
+              'base_price', COALESCE(NULLIF(pcs.price_override, 0), p.price),
               'cost_price', pcs.cost_price,
 
               'promotion', (
@@ -226,7 +226,7 @@ SELECT
                   'description', pr.description,
                   'discount_percentage', pr.discount_percentage,
                   'promo_price', ROUND(
-                    COALESCE(pcs.price_override, p.price) * 
+                    COALESCE(NULLIF(pcs.price_override, 0), p.price) *
                     (1 - pr.discount_percentage / 100), 2
                   ),
                   'promo_stock_used', pr.promo_stock_used,
@@ -976,8 +976,7 @@ const filterProducts = async (req, res) => {
     if (minPrice || maxPrice) {
       filterConditions.push(`
         (
-          pcs.price_override BETWEEN :minPrice AND :maxPrice
-          OR (pcs.price_override IS NULL AND p.price BETWEEN :minPrice AND :maxPrice)
+          COALESCE(NULLIF(pcs.price_override, 0), p.price) BETWEEN :minPrice AND :maxPrice
         )
       `);
     }

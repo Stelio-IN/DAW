@@ -4,11 +4,14 @@ import { ArrowRight, Heart, Minus, Plus, ShoppingCart, Trash2 } from "lucide-rea
 import { useFavorites } from "../../context/FavoritesContext";
 import { money, productKey, productUrl } from "./customerDisplay";
 import { EmptyList, ProductImage } from "./CustomerUI";
+import useCartPrices from "./useCartPrices";
 
 export default function Carrinho() {
   const [cart, setCart] = useState(() => (JSON.parse(localStorage.getItem("cart")) || [])
     .map(item => ({ ...item, quantity: Number(item.quantity) || 1 })));
   const { favorites, toggleFavorite } = useFavorites();
+  const checkingPrices = useCartPrices(cart, setCart);
+  if (checkingPrices) return <div className="cx-page" role="status">A actualizar os preços…</div>;
   const save = items => {
     setCart(items);
     localStorage.setItem("cart", JSON.stringify(items));

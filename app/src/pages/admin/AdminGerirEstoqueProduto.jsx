@@ -78,7 +78,7 @@ export default function AdminProdutoDetalhe() {
       }
     }
     if (draft.price_override !== undefined) {
-      payload.price_override = draft.price_override === "" ? null : Number(draft.price_override);
+      payload.price_override = Number(draft.price_override) === 0 ? null : Number(draft.price_override);
       if (payload.price_override !== null && (!Number.isFinite(payload.price_override) || payload.price_override < 0)) {
         setFeedback({ type: "error", message: "Introduza um preço válido igual ou superior a zero." });
         return;

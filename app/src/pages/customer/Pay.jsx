@@ -1,591 +1,236 @@
-import { notify } from '../../services/alerts';
-import React, { useState, useEffect } from "react";
-import "../../assets/style/pagamento.css";
-//import "../../assets/style/loja.css";
+import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { ArrowLeft, ArrowRight, Check, ChevronDown, CircleCheck, CreditCard, Globe, Info, Mailbox, MapPin, MapPinned, Package, Pencil, Phone, ShoppingBag, Truck, UserRound } from "lucide-react";
+import { getToken } from "../../services/userStorage";
+import { notify } from "../../services/alerts";
+import { EmptyList, ProductImage } from "./CustomerUI";
+import { money } from "./customerDisplay";
+import useCartPrices from "./useCartPrices";
+import PayPalButton from "./Paypal";
 import paypal from "../../assets/img/paypal-logo.png";
-import cartao from "../../assets/img/card.svg";
 import mpesa from "../../assets/img/mpesa.png";
 import emola from "../../assets/img/emola.png";
-import Timeline from "../../component/TimeLine";
-import PayPalButton from "../customer/Paypal";
-import { getUser } from "../../services/userStorage.js";
-const Pay = () => {
-  //const [selectedSize, setSelectedSize] = useState(null);
-  const [currentStep] = useState(1);
-  // Estado para controlar qual método de pagamento está ativo
-  //const [activePayment, setActivePayment] = useState(null);
-  const [showPaymentModal, setShowPaymentModal] = useState(false);
+import "../../assets/style/pagamento.css";
 
-  // Dados de entrega
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
-  const [address1, setAddress1] = useState("");
-  const [address2, setAddress2] = useState("");
-  const [city, setCity] = useState("");
-  const [province, setProvince] = useState("");
-  const [postalCode, setPostalCode] = useState("");
-  const [phone, setPhone] = useState("");
-  const [country, setCountry] = useState("Moçambique");
+const methods = [
+  ["mpesa", "M-Pesa", mpesa],
+  ["emola", "e-Mola", emola],
+  ["card", "Cartão", null],
+  ["paypal", "PayPal", paypal],
+];
 
-  const handleSubmitOrder = async () => {
-  // Verifica se há método de pagamento
-  if (!activeMethod) {
-    notify("Selecione um método de pagamento");
-    return;
+const fields = [
+  ["first_name", "Nome", "Primeiro nome", "given-name", UserRound, 75],
+  ["last_name", "Apelido", "Último nome", "family-name", UserRound, 74],
+  ["phone", "Telefone", "+258 84 000 0000", "tel", Phone, 20],
+  ["country", "País", "Moçambique", "country-name", Globe, 100],
+  ["address1", "Endereço", "Bairro, rua e número da casa", "address-line1", MapPin, 255],
+  ["address2", "Complemento", "Apartamento ou ponto de referência", "address-line2", MapPinned, 255, true],
+  ["city", "Cidade", "Ex. Maputo", "address-level2", MapPin, 100],
+  ["province", "Província", "Ex. Maputo", "address-level1", MapPinned, 100, true],
+  ["postal_code", "Código postal", "Código postal", "postal-code", Mailbox, 20, true],
+];
+
+function readCart() {
+  try {
+    const items = JSON.parse(localStorage.getItem("cart"));
+    return Array.isArray(items) ? items.map(item => ({
+      ...item, quantity: Number(item.quantity ?? 1), price: Number(item.price),
+      ...(item.type === "product" ? {
+        product_id: Number(item.product_id), product_color_id: Number(item.product_color_id),
+        product_color_size_id: Number(item.product_color_size_id),
+      } : { jibbitz_id: Number(item.jibbitz_id) }),
+    })) : [];
+  } catch {
+    return [];
   }
-
-  // Verifica dados obrigatórios de entrega
-  if (!firstName || !lastName || !address1 || !city || !phone) {
-    notify("Preencha todos os dados de entrega obrigatórios");
-    return;
-  }
-
-  // Prepara o carrinho para envio
-  const cartPrepared = cart.map(item => {
-  if (item.type === "product") {
-    return {
-    ...item,
-    type: "product",
-    product_id: Number(item.product_id),
-    product_color_id: Number(item.product_color_id),
-    product_color_size_id: Number(item.product_color_size_id),
-    quantity: Number(item.quantity || 1),
-    price: Number(item.price || 0),
-    };
-  }
-
-  if (item.type === "jibbitz") {
-    return {
-      type: "jibbitz",
-      cart_item_id: item.cart_item_id,
-      jibbitz_id: Number(item.jibbitz_id),
-      unit_cost: Number(item.unit_cost),
-      quantity: Number(item.quantity),
-      price: Number(item.price),
-      stock_quantity: Number(item.stock_quantity || 0),
-      is_on_promotion: item.is_on_promotion || false,
-      promotion_id: item.promotion_id || null,
-      discount_percentage: item.discount_percentage || null,
-      promo_stock_used: Number(item.promo_stock_used) || 0,
-      promo_stock_limit: Number(item.promo_stock_limit) || null,
-    };
-  }
-
-  return null;
-}).filter(Boolean);
-
-
-
-  // Validação simples
-const invalidItems = cartPrepared.filter(item => {
-  if (item.type === "product") return !item.product_color_size_id;
-  if (item.type === "jibbitz") return !item.jibbitz_id;
-  return true; // qualquer outro tipo é inválido
-});
-
-if (invalidItems.length > 0) {
-  console.error("Itens inválidos no carrinho:", invalidItems);
-  notify("Há produtos inválidos no carrinho.", "error");
-  return;
 }
 
+function validItem(item) {
+  const id = item.type === "product" ? item.product_color_size_id : item.type === "jibbitz" ? item.jibbitz_id : null;
+  return Number.isSafeInteger(id) && id > 0 && Number.isSafeInteger(item.quantity) && item.quantity > 0 &&
+    Number.isFinite(item.price) && item.price > 0;
+}
 
-  // Verifica se o carrinho não está vazio
-  if (cartPrepared.length === 0) {
-    notify("O carrinho está vazio ou contém produtos inválidos.", "error");
-    return;
-  }
+export default function Pay() {
+  const [cart, setCart] = useState(readCart);
+  const checkingPrices = useCartPrices(cart, setCart);
+  const [delivery, setDelivery] = useState(null);
+  const [method, setMethod] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [summaryOpen, setSummaryOpen] = useState(false);
+  const [receipt, setReceipt] = useState(null);
+  const [issue, setIssue] = useState("");
+  const submitting = useRef(false);
+  const heading = useRef(null);
+  const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const subtotal = cart.reduce((sum, item) => sum + (item.base_price ?? item.price) * item.quantity, 0);
+  const quantity = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const hasCharms = cart.some(item => item.type === "jibbitz");
+  const reviewing = Boolean(delivery);
+  const [draft, setDraft] = useState({ country: "Moçambique" });
 
-  console.log("Cart que será enviado:", cartPrepared);
-
-  // Cria objeto do cliente
-  const loggedUser = getUser();
-  const customer = {
-    deliveryInfo: {
-      first_name: firstName,
-      last_name: lastName,
-      address1,
-      address2,
-      city,
-      province,
-      postal_code: postalCode,
-      phone,
-      country,
-    },
-  };
-
-  try {
-    const response = await fetch("http://localhost:3005/api/orders/", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${loggedUser?.token || ""}` },
-      body: JSON.stringify({
-        customer,
-        cart: cartPrepared,   // envia cart preparado
-        paymentMethod: activeMethod,
-      }),
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      notify(data.error || "Erro ao criar pedido", "error");
-      console.error("Erro do backend:", data);
-      return;
-    }
-
-    console.log("VENDA REGISTADA:", data);
-    notify("Venda criada com sucesso!", "success");
-    emptyCart();
-  } catch (err) {
-    console.error("Erro de ligação ao servidor:", err);
-    notify("Erro de ligação ao servidor", "error");
-  }
-};
-
-  const handlePurchaseClick = () => {
-    setShowPaymentModal(true);
-  };
-
-  const handleCloseModal = () => {
-    setShowPaymentModal(false);
-  };
-
-  // Estado para controlar qual método está ativo
-  // Estado para controlar qual método está ativo
-  const [activeMethod, setActiveMethod] = useState(null);
-
-  // Função para definir o método ativo (e fechar outros)
-  const toggleMethod = (method) => {
-    setActiveMethod((prevMethod) => (prevMethod === method ? null : method));
-  };
-
-  // carrinho
-  const [cart, setCart] = useState([]);
-  // Recupera o estado do carrinho do localStorage ao carregar a página
   useEffect(() => {
-    const loadCart = () => {
-      const storedCart = JSON.parse(localStorage.getItem("cart")) || [];
-      setCart(storedCart);
-    };
-
-    // Carrega ao abrir
-    loadCart();
-
-    // Escuta mudanças do localStorage
-    window.addEventListener("storage", loadCart);
-
-    return () => {
-      window.removeEventListener("storage", loadCart);
-    };
+    function sync(event) {
+      if ((event.key === "cart" || event.key === null) && !submitting.current) {
+        setCart(readCart());
+        setDelivery(null);
+        setMethod("");
+      }
+    }
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
   }, []);
 
-  
+  useEffect(() => {
+    heading.current?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }, [reviewing, receipt, issue]);
 
-  const emptyCart = () => {
-    setCart([]); // Esvazia o estado do carrinho
-    localStorage.removeItem("cart");
-    window.dispatchEvent(new Event("cart-change"));
-  };
+  function continueToPayment(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const values = Object.fromEntries([...new FormData(form)].map(([key,value]) => [key,value.trim()]));
+    const missing = fields.find(([key,,,,,,optional]) => !optional && !values[key]);
+    if (missing) {
+      form.elements.namedItem(missing[0]).focus();
+      notify("Preencha o campo " + missing[1] + ".");
+      return;
+    }
+    if (!/^[+\d][\d ()-]*$/.test(values.phone) || values.phone.replace(/\D/g, "").length < 9) {
+      form.elements.namedItem("phone").focus();
+      notify("Indique um número de telefone válido, incluindo o indicativo se necessário.");
+      return;
+    }
+    setDraft(values);
+    setDelivery(values);
+  }
 
-  const calculateTotal = () => {
-    return cart.reduce(
-      (total, product) => total + product.price * product.quantity,
-      0
-    );
-  };
+  async function placeOrder(paypalId) {
+    if (submitting.current || !delivery || !method || (method === "paypal" && !paypalId)) return;
+    submitting.current = true;
+    setBusy(true);
+    try {
+      const token = getToken();
+      if (!token) throw new Error("A sessão expirou. Inicie sessão novamente.");
+      const response = await fetch("http://localhost:3005/api/orders/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+        body: JSON.stringify({
+          customer: { deliveryInfo: { ...delivery, address1: [delivery.address1, delivery.address2].filter(Boolean).join(", ") } },
+          cart, paymentMethod: method,
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || "Não foi possível registar o pedido. Verifique o carrinho.");
+      setReceipt(data.order || {});
+      if (JSON.stringify(readCart()) === JSON.stringify(cart)) {
+        localStorage.removeItem("cart");
+        window.dispatchEvent(new Event("cart-change"));
+      }
+    } catch (error) {
+      if (paypalId) setIssue(paypalId);
+      else {
+        submitting.current = false;
+        notify(error.message || "Não foi possível registar o pedido.", "error");
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
 
-  return (
-    <div className="content-pagamento">
-      <div className="pagamento">
-        <section className="catalog-items">
-          <div className="delivery">
-            <div
-              style={{
-                marginTop: "50px",
-                display: "flex",
-                flexDirection: "column",
-              }}
-            >
-              {/*<Timeline currentStep={currentStep} /> <br />*/}
-              <h3 style={{ color: "#5b5b5b" }}>Endereço de Entrega *</h3>
-              <p>Preencha os dados abaixo com o seu endereço.</p>
-            </div>
-            <div>
-              {" "}
-              <select
-                value={country}
-                onChange={(e) => setCountry(e.target.value)}
-              >
-                <option value="Moçambique">Moçambique</option>
-              </select>{" "}
-            </div>
-            <div>
-              {" "}
-              <input
-                type="text"
-                placeholder="Seu primeiro nome"
-                value={firstName}
-                onChange={(e) => setFirstName(e.target.value)}
-              />
-              <input
-                type="text"
-                placeholder="Seu sobrenome"
-                value={lastName}
-                onChange={(e) => setLastName(e.target.value)}
-              />{" "}
-            </div>
-            <div>
-              {" "}
-              <input
-                type="text"
-                placeholder="Endereço primario"
-                value={address1}
-                onChange={(e) => setAddress1(e.target.value)}
-              />{" "}
-            </div>
-            <div>
-              {" "}
-              <input
-                type="text"
-                placeholder="Endereço secundario"
-                value={address2}
-                onChange={(e) => setAddress2(e.target.value)}
-              />{" "}
-            </div>
-            <div>
-              <input
-                type="text"
-                placeholder="Cidade"
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-              />
-              <input
-                type="text"
-                placeholder="Provincia"
-                value={province}
-                onChange={(e) => setProvince(e.target.value)}
-              />
-              <input
-                type="number"
-                placeholder="Código Postal"
-                value={postalCode}
-                onChange={(e) => setPostalCode(e.target.value)}
-              />
-            </div>
-            <div>
-              {" "}
-              <input
-                type="number"
-                placeholder="Telefone"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-              />{" "}
-            </div>
+  if (receipt || issue) return <div className="cx-page checkout">
+    <div className="cx-empty checkout-result">
+      {issue ? <Info /> : <CircleCheck />}
+      <h1 tabIndex={-1} ref={heading}>{issue ? "Verifique o pagamento" : "Pedido registado"}</h1>
+      {issue ? <p>Não repita o pagamento. Contacte o apoio pelo e-mail suporte@crocsmz.co.mz com a referência PayPal <b>{issue}</b>.</p> :
+        <p>{receipt.order_id && "Pedido #" + receipt.order_id + " · "}{money(receipt.total_amount ?? total)}
+          {method !== "paypal" && " · Simulação sem cobrança."}</p>}
+      <Link className="cx-primary" to="/minhasCompras">Minhas compras <ArrowRight /></Link>
+    </div>
+  </div>;
 
-            <div
-              style={{
-                marginTop: "50px",
-                display: "flex",
-                flexDirection: "column",
-              }}
-            >
-    
-            </div>
+  if (checkingPrices) return <div className="cx-page checkout" role="status">A actualizar os preços…</div>;
+  const invalid = cart.find(item => !validItem(item));
+  if (!cart.length || invalid) return <div className="cx-page checkout">
+    {!cart.length ? <EmptyList icon={ShoppingBag} title="O carrinho está vazio" text="Adicione artigos antes de avançar para o pagamento." /> :
+      <div className="cx-empty"><Info /><h2>{invalid.name || "Artigo indisponível"}</h2>
+        <p>{!Number.isFinite(invalid.price) || invalid.price <= 0
+          ? "Não foi possível confirmar o preço deste artigo."
+          : "O artigo não tem uma referência ou quantidade válida."} Verifique a selecção no carrinho.</p>
+        <Link className="cx-primary" to="/carrinho">Voltar ao carrinho</Link></div>}
+  </div>;
 
-            <section className="Payments">
-              <h3 style={{ color: "#5b5b5b", width: "100%" }}>Pagamento*</h3>
-              <p style={{ color: "#000000", width: "100%" }}>
-                Todas as transações são seguras e encriptadas.
-              </p>
-              <div>
-                <p>
-                  Total a pagar:
-                  <span style={{ fontWeight: "700" }}>
-                    {" "}
-                    {calculateTotal()} Mzn
-                  </span>
-                </p>
-
-                {/* PAYPAL */}
-                <button id="btn_paypal" onClick={() => toggleMethod("paypal")}>
-                  <img src={paypal} alt="" />
-                </button>
-
-                {activeMethod === "paypal" && (
-                  <div className="Paypal_payment">
-                    <p>
-                      Nós vamos redirecioná-lo para o PayPal de modo a efetuar o
-                      pagamento.{" "}
-                      <span
-                        style={{ color: "blue", textDecoration: "underline" }}
-                      >
-                        O que é PayPal?
-                      </span>
-                    </p>
-
-                    <PayPalButton
-                      totalMZN={calculateTotal()}
-                      cartItems={cart}
-                      onPaymentSuccess={handleSubmitOrder}
-                    />
-                  </div>
-                )}
-
-                {/* CARTÃO */}
-                <button id="btn_card" onClick={() => toggleMethod("card")}>
-                  <img src={cartao} alt="" /> <span>Cartão</span>
-                </button>
-
-                {activeMethod === "card" && (
-                  <div className="Card_payment">
-                    <label>Nome do Proprietário</label>
-                    <input type="text" placeholder="Tobias Zucula Mphemo" />
-
-                    <label>Número do cartão</label>
-                    <input type="number" placeholder="1234 5678 9012 3456" />
-
-                    <div className="div1">
-                      <div>
-                        <label>Data de Expiração</label>
-                        <input type="text" placeholder="MM/YY" />
-                      </div>
-                      <div>
-                        <label>CVV</label>
-                        <input type="number" placeholder="123" />
-                      </div>
-                    </div>
-
-                    {/* BOTÃO FINAL DE VENDA */}
-                    <button onClick={handleSubmitOrder}>
-                      Finalizar Compra
-                    </button>
-                  </div>
-                )}
-
-                {/* MPESA */}
-                <button id="btn_mpesa" onClick={() => toggleMethod("mpesa")}>
-                  <img src={mpesa} alt="" />
-                </button>
-
-                {activeMethod === "mpesa" && (
-                  <div className="M-pesa_payment">
-                    <p>Clique no botão abaixo e confirme o pagamento.</p>
-
-                    <button id="btn_pay" onClick={handleSubmitOrder}>
-                      <span>Pagar com </span>
-                      <img src={mpesa} alt="" />
-                    </button>
-                  </div>
-                )}
-
-                {/* EMOLA */}
-                <button id="btn_emola" onClick={() => toggleMethod("emola")}>
-                  <img src={emola} alt="" />
-                </button>
-
-                {activeMethod === "emola" && (
-                  <div className="Emola_payment">
-                    <p>Clique no botão abaixo e prossiga com o pagamento.</p>
-
-                    <button id="btn_pay" onClick={handleSubmitOrder}>
-                      <span>Pagar com </span>
-                      <img src={emola} alt="" />
-                    </button>
-                  </div>
-                )}
-              </div>
-            </section>
+  return <div className="cx-page checkout">
+    <div className="checkout-wrap">
+      <Link className="checkout-back" to="/carrinho"><ArrowLeft /> Voltar ao carrinho</Link>
+      <div className="checkout-heading">
+        <h1 ref={heading} tabIndex={-1}>Finalizar compra</h1>
+        <ol aria-label="Etapas da compra">
+          <li aria-current={!reviewing ? "step" : undefined}><span>{reviewing ? <Check /> : 1}</span> Entrega</li>
+          <li aria-current={reviewing ? "step" : undefined}><span>2</span> Pagamento</li>
+        </ol>
+      </div>
+      <div className="checkout-layout">
+        <div className="checkout-panel">
+          <div className="checkout-title"><Truck /><h2>Dados de entrega</h2>
+            {reviewing && <button type="button" disabled={busy} onClick={() => setDelivery(null)}><Pencil /> Editar</button>}
           </div>
-        </section>
-
-        <section className="Detalhes">
-          <div className="Order_summary">
-            <ul className="productList">
-              {cart.map((product) => (
-              <li key={product.cart_item_id} className="productItem">
-                  <div className="product">
-                    <div className="productDetails">
-                      <div className="productDetails_1">
-                        <img
-                          src={
-                            product.primary_image_url ||
-                            product.image_url ||
-                            "default.png"
-                          }
-                          alt={product.name}
-                        />
-                      </div>
-                      <div className="productDetails_2">
-  <h3>{product.name}</h3>
-
-  <p>Preço: {product.price} Mzn</p>
-  <p>Quantidade: {product.quantity}</p>
-
-  {/* ===== DETALHES POR TIPO ===== */}
-
-  {product.type === "product" && (
-    <>
-      <p>Cor: {product.color}</p>
-      <p>
-        Tamanho: {product.size} ({product.size_type})
-      </p>
-    </>
-  )}
-
-  {product.type === "jibbitz" && (
-    <p>Tipo: Jibbitz</p>
-  )}
-</div>
-
-                    </div>
-                  </div>
-                </li>
-              ))}
-            </ul>
-            <div className="order">
-              <h2>RESUMO DO PEDIDO</h2>
-              <div className="subtotal">
-                <p>SubTotal</p>
-                <p>0 Mzn</p>
-              </div>
-              <div className="shipping">
-                <p>Shipping</p>
-                <p>Calculated on next step</p>
-              </div>
-              <div className="descounted">
-                <p>Voce Poupou</p>
-                <p> 0 Mzn</p>
-              </div>
-              <div className="total">
-                <p>Total: </p>
-                <p> {calculateTotal()} Mzn</p>
-              </div>
+          {!reviewing ? <form className="checkout-fields" onSubmit={continueToPayment}>
+            {fields.map(([key,label,placeholder,autocomplete,Icon,max,optional]) =>
+              <label key={key} className={key.startsWith("address") ? "checkout-wide" : undefined}>
+                {label} {optional && <small>(opcional)</small>}
+                <span><Icon /><input name={key} type={key === "phone" ? "tel" : "text"}
+                  required={!optional} readOnly={key === "country"} maxLength={max}
+                  autoComplete={autocomplete} defaultValue={draft[key]} placeholder={placeholder} /></span>
+              </label>)}
+            <button className="cx-primary checkout-wide" type="submit">Continuar para pagamento <ArrowRight /></button>
+          </form> : <>
+            <div className="checkout-address">
+              <b>{delivery.first_name} {delivery.last_name}</b> · {delivery.phone}
+              <p>{[delivery.address1,delivery.address2,delivery.city,delivery.province,delivery.postal_code,delivery.country].filter(Boolean).join(", ")}</p>
             </div>
-
-            <section className="Paymentos">
-              <h3 style={{ color: "#000000", width: "100%" }}>Pagamento*</h3>
-              <p style={{ color: "#000000", width: "100%" }}>
-                Todas as transações são seguras e encriptadas.
-              </p>
-              <div>
-                <p>
-                  {" "}
-                  Total a pagar:{" "}
-                  <span style={{ fontWeight: "bold" }}>
-                    {calculateTotal()} Mzn
-                  </span>
-                </p>
-
-                {/* Paypal */}
-                <button id="btn_paypal" onClick={() => toggleMethod("paypal")}>
-                  {" "}
-                  <img src={paypal} alt="" />
+            <div className="checkout-title"><CreditCard /><h2>Método de pagamento</h2></div>
+            <div className="checkout-methods" role="radiogroup" aria-label="Método de pagamento">
+              {methods.map(([id,label,logo]) => <label key={id}>
+                <input type="radio" name="method" checked={method === id} disabled={busy || (id === "paypal" && hasCharms)} onChange={() => setMethod(id)} />
+                {logo ? <img src={logo} alt="" /> : <CreditCard />}
+                <span>{label}<small>{id === "paypal" ? hasCharms ? "Indisponível com Jibbitz" : "Pagamento em USD" : "Simulação"}</small></span>
+              </label>)}
+            </div>
+            {method === "paypal" ? <PayPalButton totalMZN={total} cartItems={cart} onPaymentSuccess={placeOrder} onIssue={setIssue} onBusy={setBusy} /> :
+              method ? <>
+                <p className="checkout-info"><Info /> Esta simulação regista o pedido e actualiza o stock, sem efectuar uma cobrança.</p>
+                <button type="button" className="cx-primary" disabled={busy} onClick={() => placeOrder()}>
+                  {busy ? "A registar…" : "Simular pagamento · " + money(total)}
                 </button>
-                {activeMethod === "paypal" && (
-                  <div className="Paypal_payment">
-                    <p>
-                      Nós vamos redirecioná-lo para o PayPal de modo a efetuar o
-                      pagamento.{" "}
-                      <span
-                        style={{ color: "blue", textDecoration: "underline" }}
-                      >
-                        O que é PayPal?
-                      </span>
-                    </p>
-                    <PayPalButton
-                      totalMZN={calculateTotal()}
-                      onPaymentSuccess={emptyCart}
-                      cartItems={cart} // Passando o cart como prop
-                    />
-                  </div>
-                )}
-
-                {/* Cartão */}
-                <button id="btn_card" onClick={() => toggleMethod("card")}>
-                  {" "}
-                  <img src={cartao} alt="" /> <span>Cartão</span>
-                </button>
-                {activeMethod === "card" && (
-                  <div className="Card_paymento">
-                    <label htmlFor=""> Nome do Proprietário</label>
-                    <input type="text" placeholder="Tobias Zucula Mphemo" />
-                    <label htmlFor=""> Número do cartão</label>
-                    <input
-                      type="number"
-                      placeholder="1234 5678 9012 3456"
-                      maxLength={16}
-                    />
-                    <div className="div1">
-                      <div>
-                        <label htmlFor="">Data de Expiração</label>
-                        <input type="text" placeholder="MM/YY" />
-                      </div>
-                      <div>
-                        <label htmlFor="">CVV</label>
-                        <input type="number" placeholder="Cvv" maxLength={3} />
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* M-pesa */}
-                <button id="btn_mpesa" onClick={() => toggleMethod("mpesa")}>
-                  {" "}
-                  <img src={mpesa} alt="" />
-                </button>
-                {activeMethod === "mpesa" && (
-                  <div className="M-pesa_payment">
-                    <p>Clique no botão abaixo e confirme o pagamento..</p>
-
-                    <button id="btn_pay" onClick={handleSubmitOrder}>
-                      <span>Pagar com</span>
-                      <img src={mpesa} alt="" />
-                    </button>
-
-                    {/* Modal de Pagamento */}
-                    {showPaymentModal && (
-                      <div className="modal" onClick={handleCloseModal}>
-                        <div
-                          className="modalContent"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <h2>Pagamento</h2>
-                          <p>Total a Pagar: {calculateTotal()}$</p>
-                          <label>
-                            Celular:
-                            <input type="text" placeholder="Seu celular" />
-                          </label>
-                          <button onClick={handleSubmitOrder}>
-                            Finalizar Compra
-                          </button>
-
-                          <button onClick={handleCloseModal}>Fechar</button>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {/* Emola */}
-                <button id="btn_emola" onClick={() => toggleMethod("emola")}>
-                  {" "}
-                  <img src={emola} alt="" />
-                </button>
-                {activeMethod === "emola" && (
-                  <div className="Emola_payment">
-                    <p>Clique no botão abaixo e prossiga com o pagamento.</p>
-                    <button onClick={handleSubmitOrder}>
-                      Finalizar Compra
-                    </button>
-                  </div>
-                )}
+              </> : <p className="checkout-info"><Info /> Escolha um método para continuar.</p>}
+          </>}
+        </div>
+        <aside className="checkout-panel checkout-summary">
+          <div className="checkout-title"><Package /><h2>Resumo do pedido</h2><b>{quantity}</b></div>
+          <button type="button" className="checkout-expand" aria-expanded={summaryOpen} aria-controls="checkout-details"
+            onClick={() => setSummaryOpen(open => !open)}>
+            <Package />{summaryOpen ? "Ocultar resumo" : "Resumo do pedido"} ({quantity}) <ChevronDown />
+          </button>
+          <div id="checkout-details" className={summaryOpen ? "expanded" : ""}>
+          <div className="checkout-products">
+            {cart.map(item => <div key={item.cart_item_id} className="checkout-product">
+              <ProductImage src={item.image_url || item.primary_image_url} />
+              <div><b>{item.name}</b>
+                <p>{item.type === "jibbitz" ? "Jibbitz" : [item.color, item.size && "Tam. " + item.size, item.size_type].filter(Boolean).join(" · ")}</p>
+                <p>{item.quantity} × {money(item.price)}</p>
               </div>
-            </section>
+              <strong>{money(item.price * item.quantity)}</strong>
+            </div>)}
           </div>
-        </section>
+          <div className="cx-row">Subtotal <span>{money(subtotal)}</span></div>
+          {subtotal > total && <div className="cx-row cx-saving">Desconto <b>− {money(subtotal - total)}</b></div>}
+          <div className="cx-row">Entrega <span>{money(0)}</span></div>
+          </div>
+          <div className="cx-row cx-total">Total <b>{money(total)}</b></div>
+        </aside>
       </div>
     </div>
-  );
-};
-
-export default Pay;
+  </div>;
+}
