@@ -66,6 +66,9 @@ A associação de imagens indica o passo atual (produto, cor e galeria), mostra
 a quantidade de imagens por cor e orienta explicitamente a escolha da cor.
 Ao selecionar produto ou cor, o foco e a área visível acompanham o próximo
 passo; cores sem imagens apresentam instruções para adicionar a primeira.
+As listas de associação de tamanhos e imagens mostram a imagem principal
+disponível entre as cores do produto, ou a primeira imagem quando não há
+uma principal. Produtos sem imagens mantêm o ícone de produto.
 A seleção nas três associações permite pesquisar por nome ou ID (sem
 distinguir maiúsculas ou acentos), filtrar por estado e ordenar por nome ou ID.
 São apresentados 10 produtos por página, com contagem dos resultados.

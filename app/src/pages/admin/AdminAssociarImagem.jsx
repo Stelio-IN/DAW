@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { adminFetch as fetch } from '../../services/adminFetch';
 import { Star, Pencil, Trash2, Check, ArrowRight, Image as ImageIcon } from 'lucide-react';
 import AssociationProductPicker from '../../component/AssociationProductPicker';
+import { getAssociationProductImages } from '../../services/associationProductImages';
 import '../../assets/style/AdminProductImages.css';
 
 const API = 'http://localhost:3005/api';
@@ -24,7 +25,10 @@ const AdminProductImages = () => {
   /* ================= FETCH ================= */
   useEffect(() => {
     fetch(`${API}/product-colors/prod-info`)
-      .then(res => res.json())
+      .then(res => {
+        if (!res.ok) throw new Error('Não foi possível carregar os produtos e as imagens.');
+        return res.json();
+      })
       .then(setData)
       .catch(console.error);
   }, []);
@@ -120,10 +124,13 @@ const AdminProductImages = () => {
     setEditImageUrl('');
   };
 
-  const pickerProducts = useMemo(() =>
-    [...new Map(data.map(p => [p.product_id, p])).values()].map(p => ({
-      id: p.product_id, name: p.product_name, status: p.status, source: p,
-    })), [data]);
+  const pickerProducts = useMemo(() => {
+    const images = getAssociationProductImages(data);
+    return [...new Map(data.map(p => [p.product_id, p])).values()].map(p => ({
+      id: p.product_id, name: p.product_name, status: p.status,
+      image: images.get(p.product_id), source: p,
+    }));
+  }, [data]);
   const currentStep = !produtoSelecionado ? 1 : !corSelecionada ? 2 : 3;
 
   /* ================= RENDER ================= */

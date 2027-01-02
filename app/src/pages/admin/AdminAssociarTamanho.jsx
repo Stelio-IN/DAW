@@ -2,6 +2,7 @@ import { notify } from '../../services/alerts';
 import React, { useEffect, useMemo, useState } from 'react';
 import { adminFetch as fetch } from '../../services/adminFetch';
 import AssociationProductPicker from '../../component/AssociationProductPicker';
+import { getAssociationProductImages } from '../../services/associationProductImages';
 import '../../assets/style/AdminTamanhos.css';
 
 const AdminCoresTamanhos = () => {
@@ -29,7 +30,8 @@ const AdminCoresTamanhos = () => {
 
   const fetchProdutos = async () => {
     try {
-      const res = await fetch('http://localhost:3005/api/product-colors/prod/');
+      const res = await fetch('http://localhost:3005/api/product-colors/prod-info/');
+      if (!res.ok) throw new Error('Não foi possível carregar os produtos e as imagens.');
       const data = await res.json();
       setProdutos(data);
     } catch (err) {
@@ -117,6 +119,7 @@ const AdminCoresTamanhos = () => {
   };
 
   const pickerProducts = useMemo(() => {
+    const images = getAssociationProductImages(produtos);
     const grouped = new Map();
     for (const product of produtos) {
       if (!grouped.has(product.product_id)) {
@@ -127,6 +130,7 @@ const AdminCoresTamanhos = () => {
     return [...grouped.values()].map(({ source: p, stock }) => ({
       id: p.product_id,
       name: p.product_name,
+      image: images.get(p.product_id),
       description: p.description,
       status: p.status,
       meta: `${p.price} MZN · ${stock} em stock`,
