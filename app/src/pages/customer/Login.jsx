@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowLeft, ArrowRight, CircleAlert, CircleCheck, Eye, EyeOff, LockKeyhole, LogOut, Mail, UserRound } from "lucide-react";
 import PropTypes from "prop-types";
 import { saveUser, getUser, clearUser } from "../../services/userStorage";
-import portrait from "../../assets/img/pose1.webp";
+import portrait from "../../assets/img/crocs.avif";
 
 function Field({ icon: Icon, label, name, type = "text", ...props }) {
   const [visible, setVisible] = useState(false);
