@@ -37,6 +37,14 @@ import AdminAssociarProductColor from './src/pages/admin/AdminAssociarProductCol
 import AdminAssociarTamanho from './src/pages/admin/AdminAssociarTamanho.jsx'; 
 import AdminAssociarImagem from './src/pages/admin/AdminAssociarImagem.jsx'; 
 import AdminPromotion from './src/pages/admin/AdminPromotion.jsx'; 
+import AdminJibbitz from './src/pages/admin/AdminJibbitz.jsx';
+import AdminJibbitzForm from './src/pages/admin/AdminJibbitzForm.jsx';
+import AdminJibbitzDetalhe from './src/pages/admin/AdminJibbitzDetalhe.jsx';
+import AdminJibbitzStock from './src/pages/admin/AdminJibbitzStock.jsx';
+import AdminJibbitzImagens from './src/pages/admin/AdminJibbitzImagens.jsx';
+import AdminJibbitzCategorias from './src/pages/admin/AdminJibbitzCategorias.jsx';
+import AdminJibbitzPromocoes from './src/pages/admin/AdminJibbitzPromocoes.jsx';
+import AdminJibbitzVendas from './src/pages/admin/AdminJibbitzVendas.jsx';
 
 
 import PrivateRoute from './src/component/PrivateRoute.jsx';
@@ -138,6 +146,15 @@ function MainApp() {
               <Route path="usuario/detalhe" element={<AdminDetalheUsuario />} />
               <Route path="produto/estoque-visao-geral" element={<AdminGestaoEstoque />} />
               <Route path="produto/estoque-produto/:id" element={<AdminGerirEstoqueProduto />} />
+              <Route path="jibbitz" element={<AdminJibbitz />} />
+              <Route path="jibbitz/adicionar" element={<AdminJibbitzForm />} />
+              <Route path="jibbitz/editar/:id" element={<AdminJibbitzForm />} />
+              <Route path="jibbitz/detalhe/:id" element={<AdminJibbitzDetalhe />} />
+              <Route path="jibbitz/stock" element={<AdminJibbitzStock />} />
+              <Route path="jibbitz/imagens" element={<AdminJibbitzImagens />} />
+              <Route path="jibbitz/categorias" element={<AdminJibbitzCategorias />} />
+              <Route path="jibbitz/promocoes" element={<AdminJibbitzPromocoes />} />
+              <Route path="jibbitz/vendas" element={<AdminJibbitzVendas />} />
             </Route>
 
           </Routes>

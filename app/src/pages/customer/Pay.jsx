@@ -46,6 +46,10 @@ function readCart() {
   }
 }
 
+function cartKey(items) {
+  return JSON.stringify(items.map(item => [item.type, item.type === "product" ? item.product_color_size_id : item.jibbitz_id, item.quantity]));
+}
+
 function validItem(item) {
   const id = item.type === "product" ? item.product_color_size_id : item.type === "jibbitz" ? item.jibbitz_id : null;
   return Number.isSafeInteger(id) && id > 0 && Number.isSafeInteger(item.quantity) && item.quantity > 0 &&
@@ -87,7 +91,31 @@ export default function Pay() {
     window.scrollTo(0, 0);
   }, [reviewing, receipt, issue]);
 
-  function continueToPayment(event) {
+  // Aplica ao carrinho os preços calculados pelo servidor; devolve true se algum mudou.
+  function applyPrices(items) {
+    if (cartKey(readCart()) !== cartKey(cart)) throw new Error("O carrinho mudou noutra janela. Tente novamente.");
+    const changed = cart.some((item, index) => Math.abs(item.price - items[index].price) >= 0.005);
+    const updated = cart.map((item, index) => ({ ...item, ...items[index] }));
+    localStorage.setItem("cart", JSON.stringify(updated));
+    setCart(readCart());
+    window.dispatchEvent(new Event("cart-change"));
+    return changed;
+  }
+
+  async function confirmPrices() {
+    const token = getToken();
+    if (!token) throw new Error("A sessão expirou. Inicie sessão novamente.");
+    const response = await fetch("http://localhost:3005/api/orders/quote", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+      body: JSON.stringify({ cart }),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.message || "Não foi possível confirmar os preços. Tente novamente.");
+    if (applyPrices(data.items)) notify("Os preços do carrinho foram actualizados. Confirme o novo total.");
+  }
+
+  async function continueToPayment(event) {
     event.preventDefault();
     const form = event.currentTarget;
     const values = Object.fromEntries([...new FormData(form)].map(([key,value]) => [key,value.trim()]));
@@ -103,7 +131,15 @@ export default function Pay() {
       return;
     }
     setDraft(values);
-    setDelivery(values);
+    setBusy(true);
+    try {
+      await confirmPrices();
+      setDelivery(values);
+    } catch (error) {
+      notify(error.message || "Não foi possível confirmar os preços.", "error");
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function placeOrder(paypalId) {
@@ -122,6 +158,7 @@ export default function Pay() {
         }),
       });
       const data = await response.json();
+      if (data.code === "PRICE_CHANGED" && !paypalId) applyPrices(data.items);
       if (!response.ok) throw new Error(data.message || "Não foi possível registar o pedido. Verifique o carrinho.");
       setReceipt(data.order || {});
       if (JSON.stringify(readCart()) === JSON.stringify(cart)) {
@@ -184,7 +221,7 @@ export default function Pay() {
                   required={!optional} readOnly={key === "country"} maxLength={max}
                   autoComplete={autocomplete} defaultValue={draft[key]} placeholder={placeholder} /></span>
               </label>)}
-            <button className="cx-primary checkout-wide" type="submit">Continuar para pagamento <ArrowRight /></button>
+            <button className="cx-primary checkout-wide" type="submit" disabled={busy}>Continuar para pagamento <ArrowRight /></button>
           </form> : <>
             <div className="checkout-address">
               <b>{delivery.first_name} {delivery.last_name}</b> · {delivery.phone}

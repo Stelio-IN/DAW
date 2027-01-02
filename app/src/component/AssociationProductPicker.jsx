@@ -6,7 +6,7 @@ const PAGE_SIZE = 10;
 const normalizeSearch = (value) =>
   String(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt');
 
-export default function AssociationProductPicker({ products, selectedId, onSelect }) {
+export default function AssociationProductPicker({ products, selectedId, onSelect, noun = "produto" }) {
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
   const [sort, setSort] = useState('name-asc');
@@ -84,7 +84,7 @@ export default function AssociationProductPicker({ products, selectedId, onSelec
         <span role="status" aria-live="polite">
           {filteredProducts.length === 0 ? '0 resultados' :
             `${start + 1}–${Math.min(start + PAGE_SIZE, filteredProducts.length)} de ${filteredProducts.length}`}
-          {' '}({products.length} produtos)
+          {' '}({products.length} {noun === "produto" ? "produtos" : noun})
         </span>
         {(search || status) && (
           <button
@@ -99,8 +99,8 @@ export default function AssociationProductPicker({ products, selectedId, onSelec
 
       {visibleProducts.length === 0 ? (
         <p className="empty-message">
-          {products.length === 0 ? 'Não há produtos disponíveis.' :
-            'Nenhum produto corresponde à pesquisa e aos filtros.'}
+          {products.length === 0 ? `Nenhum ${noun} disponível.` :
+            `Nenhum ${noun} corresponde à pesquisa e aos filtros.`}
         </p>
       ) : (
         <ul ref={listRef} className="association-product-list" aria-label="Produtos disponíveis">
@@ -118,7 +118,7 @@ export default function AssociationProductPicker({ products, selectedId, onSelec
                 <span className="association-product-copy">
                   <span className="association-product-name">{product.name}</span>
                   {product.description && <span className="association-product-description">{product.description}</span>}
-                  <span className="association-product-meta">Produto #{product.id}</span>
+                  <span className="association-product-meta">{noun === 'produto' ? 'Produto' : 'Jibbitz'} #{product.id}</span>
                   {product.meta && <span className="association-product-meta">{product.meta}</span>}
                   {product.status && <span className={`status-badge ${product.status}`}>{product.status}</span>}
                 </span>
@@ -164,4 +164,5 @@ AssociationProductPicker.propTypes = {
   })).isRequired,
   selectedId: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
   onSelect: PropTypes.func.isRequired,
+  noun: PropTypes.oneOf(['produto', 'jibbitz']),
 };

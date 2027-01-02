@@ -2,6 +2,24 @@ import db from '../models/index.js';
 const Order = db.Order;
 
 import { processOrder } from './services/orderService.js';
+import { OrderError, quoteCart, toCartPrices } from './services/pricing.js';
+
+const sendOrderError = (res, error) => {
+  if (error instanceof OrderError) {
+    return res.status(error.status).json({ message: error.message, ...error.details });
+  }
+  console.error('Erro ao processar o pedido:', error);
+  return res.status(500).json({ message: 'Não foi possível registar o pedido.' });
+};
+
+// Preços atuais do carrinho, para o cliente confirmar antes de pagar.
+const quoteOrder = async (req, res) => {
+  try {
+    res.json({ items: toCartPrices(await quoteCart(req.body?.cart)) });
+  } catch (error) {
+    sendOrderError(res, error);
+  }
+};
 
 /*const createOrder = async (req, res) => {
   try {
@@ -36,7 +54,7 @@ const createOrder = async (req, res) => {
       order: result
     });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    sendOrderError(res, error);
   }
 };
 
@@ -98,6 +116,7 @@ const deleteOrder = async (req, res) => {
 
 export default{
     createOrder,
+    quoteOrder,
     getAllOrders,
     getOrderById,
     updateOrder,

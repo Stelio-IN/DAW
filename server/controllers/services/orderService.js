@@ -1,6 +1,7 @@
 import db from "../../models/index.js";
 import { processCrocsOrderItem } from "./CrocsOrderItem.js";
 import { processJibbitzOrderItem } from "./JibbitzOrderitem.js";
+import { assertPrices, quoteCart } from "./pricing.js";
 
 const { Order, sequelize } = db;
 
@@ -40,32 +41,12 @@ export const processOrder = async (customer, cart, paymentMethod) => {
     /* ===============================
        🔹 PROCESSAR ITENS
     =============================== */
-    for (const item of cart) {
-      let result;
+    const quotes = await quoteCart(cart, transaction);
+    assertPrices(cart, quotes);
 
-      if (item.type === "product") {
-        result = await processCrocsOrderItem({
-          item,
-          order,
-          customer,
-          paymentMethod,
-          transaction,
-        });
-      }
-
-      if (item.type === "jibbitz") {
-        result = await processJibbitzOrderItem({
-          item,
-          order,
-          customer,
-          paymentMethod,
-          transaction,
-        });
-      }
-
-      if (!result) {
-        throw new Error("Tipo de item não suportado");
-      }
+    for (const quote of quotes) {
+      const process = quote.type === "product" ? processCrocsOrderItem : processJibbitzOrderItem;
+      const result = await process({ quote, order, customer, paymentMethod, transaction });
 
       subtotal += result.subtotal;
       total += result.total;

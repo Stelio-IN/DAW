@@ -4,6 +4,7 @@ import OrderFulfillment from '../../component/OrderFulfillment';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, CalendarDays, CreditCard, MapPin, Package, Printer, Search, UserRound } from 'lucide-react';
 import '../../assets/style/AdminDetalhePedido.css';
+import '../../assets/style/AdminJibbitz.css';
 
 const PAYMENT_LABELS = { PAID: 'Pago', PENDING: 'Pendente', CANCELLED: 'Cancelado' };
 const formatMoney = (value) => Number(value).toLocaleString('pt-PT', {
@@ -109,11 +110,13 @@ const OrderDetailScreen = () => {
               <div key={i} className="order-detail-item">
                 <div className="order-detail-image">{item.primary_image_url ? <img src={item.primary_image_url} alt={item.nome_produto} /> : <Package size={30} />}</div>
                 <div className="order-detail-item-copy">
-                  <h4>{item.nome_produto}</h4>
+                  <h4>{item.jibbitz_id ? <Link className="jibbitz-name-link" to={`/admin/jibbitz/detalhe/${item.jibbitz_id}`}>{item.nome_produto}</Link> : item.nome_produto}</h4>
                   <p>{item.description || 'Sem descrição.'}</p>
                   <div className="order-detail-attributes">
-                    <span>{item.hex_code && <i style={{ backgroundColor: item.hex_code }} />} Cor: {item.color_name || 'N/A'}</span>
-                    <span>Gênero: {item.gender_name || 'N/A'}</span>
+                    {item.jibbitz_id ? <span className="order-detail-type">Jibbitz</span> : <>
+                      <span>{item.hex_code && <i style={{ backgroundColor: item.hex_code }} />} Cor: {item.color_name || 'N/A'}</span>
+                      <span>Gênero: {item.gender_name || 'N/A'}</span>
+                    </>}
                     <span>Quantidade: {item.quantity}</span>
                   </div>
                 </div>

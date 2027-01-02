@@ -26,6 +26,7 @@ const Jibbitzs = async (req, res) => {
             ON jgi.group_id = jpi.group_id
           WHERE 
             (jpi.jibbitz_id = j.jibbitz_id OR jgi.jibbitz_id = j.jibbitz_id)
+            AND jp.status = 'ativo'
             AND NOW() BETWEEN jp.start_date AND jp.end_date
           LIMIT 1
         ) AS promotion_id,
@@ -39,6 +40,7 @@ const Jibbitzs = async (req, res) => {
             ON jgi.group_id = jpi.group_id
           WHERE 
             (jpi.jibbitz_id = j.jibbitz_id OR jgi.jibbitz_id = j.jibbitz_id)
+            AND jp.status = 'ativo'
             AND NOW() BETWEEN jp.start_date AND jp.end_date
           LIMIT 1
         ) AS promotion_name,
@@ -52,6 +54,7 @@ const Jibbitzs = async (req, res) => {
             ON jgi.group_id = jpi.group_id
           WHERE 
             (jpi.jibbitz_id = j.jibbitz_id OR jgi.jibbitz_id = j.jibbitz_id)
+            AND jp.status = 'ativo'
             AND NOW() BETWEEN jp.start_date AND jp.end_date
           LIMIT 1
         ) AS discount_percentage,
@@ -65,6 +68,7 @@ const Jibbitzs = async (req, res) => {
             ON jgi.group_id = jpi.group_id
           WHERE 
             (jpi.jibbitz_id = j.jibbitz_id OR jgi.jibbitz_id = j.jibbitz_id)
+            AND jp.status = 'ativo'
             AND NOW() BETWEEN jp.start_date AND jp.end_date
           LIMIT 1
         ) AS promo_price,
@@ -78,6 +82,7 @@ const Jibbitzs = async (req, res) => {
             ON jgi.group_id = jpi.group_id
           WHERE 
             (jpi.jibbitz_id = j.jibbitz_id OR jgi.jibbitz_id = j.jibbitz_id)
+            AND jp.status = 'ativo'
             AND NOW() BETWEEN jp.start_date AND jp.end_date
           LIMIT 1
         ) AS is_on_promotion
@@ -264,6 +269,7 @@ const getJibbitzByCategory = async (req, res) => {
             ON jgi.group_id = jpi.group_id
           WHERE 
             (jpi.jibbitz_id = j.jibbitz_id OR jgi.jibbitz_id = j.jibbitz_id)
+            AND jp.status = 'ativo'
             AND NOW() BETWEEN jp.start_date AND jp.end_date
           LIMIT 1
         ) AS promotion_id,
@@ -277,6 +283,7 @@ const getJibbitzByCategory = async (req, res) => {
             ON jgi.group_id = jpi.group_id
           WHERE 
             (jpi.jibbitz_id = j.jibbitz_id OR jgi.jibbitz_id = j.jibbitz_id)
+            AND jp.status = 'ativo'
             AND NOW() BETWEEN jp.start_date AND jp.end_date
           LIMIT 1
         ) AS promotion_name,
@@ -290,6 +297,7 @@ const getJibbitzByCategory = async (req, res) => {
             ON jgi.group_id = jpi.group_id
           WHERE 
             (jpi.jibbitz_id = j.jibbitz_id OR jgi.jibbitz_id = j.jibbitz_id)
+            AND jp.status = 'ativo'
             AND NOW() BETWEEN jp.start_date AND jp.end_date
           LIMIT 1
         ) AS discount_percentage,
@@ -303,6 +311,7 @@ const getJibbitzByCategory = async (req, res) => {
             ON jgi.group_id = jpi.group_id
           WHERE 
             (jpi.jibbitz_id = j.jibbitz_id OR jgi.jibbitz_id = j.jibbitz_id)
+            AND jp.status = 'ativo'
             AND NOW() BETWEEN jp.start_date AND jp.end_date
           LIMIT 1
         ) AS promo_price,
@@ -316,6 +325,7 @@ const getJibbitzByCategory = async (req, res) => {
             ON jgi.group_id = jpi.group_id
           WHERE 
             (jpi.jibbitz_id = j.jibbitz_id OR jgi.jibbitz_id = j.jibbitz_id)
+            AND jp.status = 'ativo'
             AND NOW() BETWEEN jp.start_date AND jp.end_date
           LIMIT 1
         ) AS is_on_promotion

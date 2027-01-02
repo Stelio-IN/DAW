@@ -2,9 +2,11 @@ import { Router } from 'express';
 import { Op, QueryTypes } from 'sequelize';
 import db from '../models/index.js';
 import { authenticateToken, requireAdmin } from '../middleware/authMiddleware.js';
+import adminJibbitzRoutes from './adminJibbitzRoutes.js';
 
 const router = Router();
 router.use(authenticateToken, requireAdmin);
+router.use('/jibbitz', adminJibbitzRoutes);
 
 const transitions = {
   NOT_RECORDED: ['PENDING'],

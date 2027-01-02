@@ -595,7 +595,7 @@ const ProductHistoryByOrderId = async (req, res) => {
     }));
 
     const jibbitzItems = await db.sequelize.query(
-      `SELECT ji.id AS order_item_id, j.name AS nome_produto, j.description,
+      `SELECT ji.id AS order_item_id, ji.jibbitz_id, j.name AS nome_produto, j.description,
         CASE WHEN ji.is_on_promotion = 1 THEN ji.promo_unit_price ELSE ji.base_price END AS preco_unitario,
         ji.quantity, CASE WHEN ji.is_on_promotion = 1 THEN ji.total_promo_price ELSE ji.total_base_price END AS valor_pago,
         (SELECT image_url FROM jibbitz_images WHERE jibbitz_id = ji.jibbitz_id AND is_primary = 1 LIMIT 1) AS primary_image_url

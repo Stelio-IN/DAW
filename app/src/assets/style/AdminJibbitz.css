@@ -1,0 +1,179 @@
+/* Complementos das páginas de jibbitz; a base visual vem de admin-theme.css. */
+.admin-layout .jibbitz-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-layout .jibbitz-actions-stacked {
+  flex-direction: column;
+  align-items: stretch;
+  margin-top: 20px;
+}
+
+.admin-layout .admin-content :is(.jibbitz-icon-button, .jibbitz-secondary) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.admin-layout .admin-content .jibbitz-secondary {
+  border-color: var(--admin-border);
+  background: #fff;
+}
+
+.admin-layout .admin-content .jibbitz-secondary:hover {
+  background: var(--admin-accent-soft);
+}
+
+.admin-layout .jibbitz-feedback {
+  margin-bottom: 20px;
+}
+
+.admin-layout .product-catalog-toolbar .jibbitz-status-filter {
+  width: auto;
+}
+
+.admin-layout .admin-content .jibbitz-tabs {
+  margin: 0 0 20px;
+}
+
+.admin-layout .stock-workspace .jibbitz-tabs {
+  margin: 16px 18px;
+}
+
+.admin-layout .product-heading-with-action > .jibbitz-actions {
+  flex: 0 1 auto;
+}
+
+.admin-layout .jibbitz-metrics {
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+}
+
+.admin-layout .product-editor-preview .product-preview-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.admin-layout .jibbitz-gallery-panel > h3 {
+  margin-bottom: 20px;
+}
+
+.admin-layout .jibbitz-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  align-items: start;
+  gap: 24px;
+}
+
+.admin-layout .jibbitz-block {
+  min-width: 0;
+  margin-top: 24px;
+}
+
+.admin-layout .jibbitz-description {
+  margin: 16px 0 0;
+  color: var(--admin-muted);
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.admin-layout .jibbitz-row-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  background: #f3f7ee;
+  color: var(--admin-accent-dark);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.admin-layout .jibbitz-row-link:hover {
+  background: #e4eed8;
+}
+
+.admin-layout .order-detail-card > .jibbitz-actions {
+  margin-top: 16px;
+}
+
+.admin-layout .admin-content .jibbitz-name-link {
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.admin-layout .jibbitz-name-link:hover {
+  text-decoration: underline;
+}
+
+.admin-layout .jibbitz-promo-note {
+  display: block;
+  color: var(--admin-muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.admin-layout .orders-status-badge[data-delivery="DELIVERED"] {
+  background: #edf7e6;
+  color: #497024;
+}
+
+.admin-layout .orders-status-badge:is([data-delivery="PENDING"], [data-delivery="PREPARING"], [data-delivery="SHIPPED"]) {
+  background: #fff4df;
+  color: #805610;
+}
+
+.admin-layout .orders-status-badge[data-delivery="CANCELLED"] {
+  background: #fff0f0;
+  color: #ac3f3f;
+}
+
+.admin-layout .jibbitz-stock-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  align-items: end;
+  gap: 14px;
+}
+
+.admin-layout .jibbitz-stock-form label {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  font-size: 12px;
+}
+
+.admin-layout .jibbitz-stock-form :is(input, select) {
+  width: 100%;
+  min-height: 42px;
+}
+
+.admin-layout .jibbitz-stock-form p {
+  align-self: center;
+  margin: 0;
+  color: var(--admin-muted);
+  font-size: 12px;
+}
+
+.admin-layout .jibbitz-stock-form .jibbitz-stock-negative {
+  color: #a63030;
+}
+
+.admin-layout .admin-content .jibbitz-stock-row td {
+  background: #f8faf6;
+}
+
+.admin-layout .order-detail-type {
+  color: var(--admin-accent-dark);
+  font-weight: 600;
+}
