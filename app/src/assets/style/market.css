@@ -1,5 +1,92 @@
 .storefront .market { padding: 102px 4% 64px; background: #fff; }
 .market-wrap { max-width: 1350px; margin: auto; }
+.market .categorias {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: auto;
+  margin: 46px auto 0;
+  padding: 30px 0;
+  background-color: rgb(252, 252, 252);
+}
+.market .categorias .social {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  align-items: center;
+  width: 100%;
+  margin-top: 10px;
+  padding: 0 12px;
+}
+.market .categorias .social h2 {
+  font-size: clamp(26px, 4.5vw, 60px);
+  font-weight: 900;
+  color: rgb(36, 134, 68);
+  letter-spacing: 0.01em;
+  line-height: 1;
+  text-transform: uppercase;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.market .categorias .social h2 span {
+  font-size: 20px;
+  font-weight: 100;
+}
+.market .categorias .social > a {
+  border-radius: 40px;
+  padding: 20px;
+  width: min(380px, 100%);
+  color: #000;
+  font-weight: bold;
+  text-decoration: underline;
+  background-color: transparent;
+  font-size: 1.3rem;
+  text-align: center;
+}
+.market .categorias .categore {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 30px;
+  width: 100%;
+  margin: 30px auto 0;
+}
+.market .categore .categor {
+  min-width: 0;
+}
+.market .categore .categor img {
+  width: 100%;
+  border-radius: 20px;
+  height: 350px;
+  object-fit: cover;
+}
+.market .categore .categor h3 {
+  font-size: clamp(36px, 4vw, 56px);
+  font-weight: 900;
+  color: #000;
+  line-height: 0.9;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  margin-top: 10px;
+}
+.market .categore .categor > a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border-radius: 40px;
+  padding: 13px;
+  width: min(190px, 100%);
+  color: #fff;
+  font-weight: bold;
+  background-color: #000;
+  margin-top: 15px;
+  font-size: 1.2rem;
+}
+@media (max-width: 800px) {
+  .market .categorias .categore {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .market-hero,.market-feature {
   display: grid;
   grid-template-columns: 42% 58%;

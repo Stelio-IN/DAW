@@ -11,6 +11,7 @@ import Carrinho from './src/pages/customer/Carrinho.jsx';
 import Home from './src/pages/customer/Home.jsx'; 
 import Login from './src/pages/customer/Login.jsx'; 
 import SobreNos from './src/pages/customer/About.jsx'; 
+import Lojas from './src/pages/customer/Lojas.jsx';
 import Loja from './src/pages/customer/Loja.jsx'; 
 import Detalhes from './src/pages/customer/DetalhesProduto.jsx'; 
 import Pagamento from './src/pages/customer/Pay.jsx'; 
@@ -95,6 +96,7 @@ function MainApp() {
             <Route path="/login" element={<Login />} />
             <Route path="/perfil" element={<PrivateRoute><Profile /></PrivateRoute>} />
             <Route path="/sobre-nos" element={<SobreNos />} />
+            <Route path="/lojas" element={<Lojas />} />
             <Route path="/loja" element={<Loja />} />
             <Route path="/jibbitz" element={<LojaJibbitz />} />
             <Route path="/produto/detalhes/:productID" element={<Detalhes />} />

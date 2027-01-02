@@ -33,6 +33,38 @@
 .cx-page .cx-text { text-decoration: underline; text-underline-offset: 4px; }
 .cx-page .cx-saving { color: #18643c; }
 .cx-wrap { max-width: 1140px; margin: auto; }
+.stores-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: clamp(24px, 4vw, 48px);
+  margin-bottom: 24px;
+  border-radius: 26px;
+  background: #e6f3e8;
+}
+.stores-heading > div { max-width: 650px; }
+.stores-heading h1 { margin-bottom: 16px; font-size: clamp(32px, 4.5vw, 56px); }
+.stores-heading p { font-size: 17px; }
+.stores-emblem,.store-pin { display: grid; place-items: center; background: var(--lime); border-radius: 50%; flex: none; }
+.stores-emblem { width: 104px; height: 104px; }
+.stores-emblem svg { width: 48px; height: 48px; }
+.stores-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.store-card { display: flex; flex-direction: column; padding: 26px; border: 1px solid var(--line); border-radius: 22px; background: #fff; }
+.store-card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px; }
+.store-card-top .cx-tag { margin: 0; }
+.store-pin { width: 48px; height: 48px; }
+.store-card h2 { font-size: 25px; margin-bottom: 12px; }
+.store-card address { font-style: normal; color: #415349; }
+.cx-page .store-phone { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin: 14px 0 24px; font-weight: 650; }
+.store-phone:hover { text-decoration: underline; }
+.store-card .cx-primary { margin-top: auto; }
+.stores-online { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px; padding: 26px; margin-top: 24px; background: #fff; border: 1px solid var(--line); border-radius: 22px; }
+.stores-online h2 { margin-bottom: 6px; }
+@media (max-width: 900px) {
+  .stores-grid { grid-template-columns: minmax(0, 1fr); }
+  .stores-emblem { display: none; }
+}
 .cx-page :is(h1 small,.cx-badge) { background: #e0f1da; font: 650 13px/1.4 system-ui; padding: 5px 11px; border-radius: 22px; letter-spacing: normal; }
 .cx-tag { display: block; color: #000; text-transform: uppercase; letter-spacing: .13em; font-size: 11px; font-weight: 750; margin-bottom: 8px; }
 .cx-page :is(.cx-item,.cx-card,.cx-summary,.cx-empty,.cx-order,.cx-auth,.cx-story,.cx-tiles a) {

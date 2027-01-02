@@ -21,6 +21,11 @@
   overflow: visible;
 }
 
+.storefront .container_detalhes .col-direita,
+.storefront .container_detalhes .col-direita > :is(h1, p) {
+  color: #000;
+}
+
 .storefront .product-suggestions {
   flex-shrink: 0;
   min-width: 0;

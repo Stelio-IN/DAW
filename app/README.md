@@ -1,5 +1,13 @@
 # React + Vite
 
+A Home apresenta a secção Instagram e categorias após o último carrossel de
+Jibbitz. Os atalhos Comprar abrem `/loja` e `/jibbitz`; Ver lojas abre
+`/lojas`. O link Seguir abre o Instagram numa nova aba.
+Os três cartões ficam lado a lado no desktop e empilhados no mobile.
+A página `/lojas` apresenta Amilcar Cabral (Loja no. 664), Baia Mall e
+Novarre Matola Mall, com contactos telefónicos clicáveis e pesquisa no Google
+Maps numa nova aba. Os cartões seguem o design público e adaptam-se ao mobile.
+
 O carrossel de Jibbitz da Home apresenta cartões de 280 px, imagens sem
 corte e navegação por setas ou rolagem horizontal, com adaptação ao telemóvel.
 Os dois carrosséis de produtos seguem o mesmo formato responsivo, com cores
