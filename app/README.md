@@ -66,6 +66,8 @@ da preferência de movimento reduzido. A impressão de pedidos continua sem menu
 A secção Produtos partilha cabeçalhos e etapas visuais para selecionar artigos,
 associar cores, adicionar variações e organizar imagens. Na listagem, o artigo
 selecionado fica destacado e pode ser escolhido também com o teclado.
+As imagens dos cartões de Todos os produtos ajustam-se à largura disponível
+numa área proporcional, mantendo a imagem completa, sem cortes ou distorção.
 Nas associações, a seleção usa listas de cartões em vez de tabelas; as cores
 associadas e o stock aparecem em blocos compactos. A seleção e a associação
 ficam num único painel, com divisórias internas em vez de cartões separados.
